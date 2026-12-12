@@ -7,13 +7,14 @@ for browser in ['Firefox','Chrome','Safari']:
     m=json.loads((root/'manifest.json').read_text())
     if browser!='Firefox':
         m.pop('browser_specific_settings')
+        m['background']={'service_worker':'worker.js'} if browser=='Chrome' else dict(scripts=['handoff.js','background.js'],persistent=False)
         m['manifest_version']=3
         m['action']=m.pop('browser_action')
         m['permissions'].append('scripting')
         m['host_permissions']=['http://*/*','https://*/*','file:///*']
         m['web_accessible_resources']=[dict(resources=m['web_accessible_resources'],matches=['<all_urls>'])]
     with zipfile.ZipFile(dst.with_suffix('.zip'),'w',zipfile.ZIP_DEFLATED) as z:
-        for file in ['inject.js','feeds.js','playing.js','inject.css','shadow.css','options.html','options.css','options.js','popup.html','popup.js','popup.css','LICENSE']+[str(p.relative_to(root)) for p in (root/'icons').glob('*.png')]:
+        for file in ['handoff.js','background.js','worker.js','inject.js','feeds.js','playing.js','inject.css','shadow.css','options.html','options.css','options.js','popup.html','popup.js','popup.css','LICENSE']+[str(p.relative_to(root)) for p in (root/'icons').glob('*.png')]:
             (dst/file).parent.mkdir(exist_ok=True,parents=True)
             shutil.copyfile(root/file,dst/file)
             z.write(dst/file,file)
