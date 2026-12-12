@@ -14,7 +14,6 @@ var tc = {
     controllerOpacity: 0.3, // default: 0.3
     keyBindings: [],
     blacklist: `\
-      www.instagram.com
       twitter.com
       vine.co
       imgur.com
@@ -142,7 +141,9 @@ chrome.storage.sync.get(tc.settings, function (storage) {
     }); // default V
   }
 
-  initializeWhenReady(document);
+  if (feedSite) {
+    if (tc.settings.enabled && !isBlacklisted()) startFeed();
+  } else initializeWhenReady(document);
 });
 
 function getKeyBindings(action, what = "value") {
@@ -290,25 +291,27 @@ function defineVideoController() {
     }
 
     var shadow = wrapper.attachShadow({ mode: "open" });
-    var shadowTemplate = `
-        <style>
-          @import "${chrome.runtime.getURL("shadow.css")}";
-        </style>
-
-        <div id="controller" style="top:${top}; left:${left}; opacity:${
-      tc.settings.controllerOpacity
-    }">
-          <span data-action="drag" class="draggable">${speed}</span>
-          <span id="controls">
-            <button data-action="rewind" class="rw">«</button>
-            <button data-action="slower">&minus;</button>
-            <button data-action="faster">&plus;</button>
-            <button data-action="advance" class="rw">»</button>
-            <button data-action="display" class="hideButton">&times;</button>
-          </span>
-        </div>
-      `;
-    shadow.innerHTML = shadowTemplate;
+    const style=document.createElement("style");
+    style.textContent='@import "' + chrome.runtime.getURL("shadow.css") + '";';
+    const panel=document.createElement("div");
+    panel.id="controller";
+    Object.assign(panel.style,{top,left,opacity:tc.settings.controllerOpacity});
+    const label=document.createElement("span");
+    label.className="draggable";
+    label.dataset.action="drag";
+    label.textContent=speed;
+    const buttons=document.createElement("span");
+    buttons.id="controls";
+    for (const [action,text,cls] of [["rewind","«","rw"],["slower","−",""],["faster","+",""],["advance","»","rw"],["display","×","hideButton"]]) {
+      const button=document.createElement("button");
+      button.type="button";
+      button.dataset.action=action;
+      button.textContent=text;
+      button.className=cls;
+      buttons.append(button);
+    }
+    panel.append(label,buttons);
+    shadow.append(style,panel);
     shadow.querySelector(".draggable").addEventListener(
       "mousedown",
       (e) => {
@@ -344,6 +347,13 @@ function defineVideoController() {
     var fragment = document.createDocumentFragment();
     fragment.appendChild(wrapper);
 
+    if (feedSite) {
+      wrapper.classList.remove("vsc-nosource");
+      wrapper.style.cssText="position:fixed;z-index:2147483647;width:0;height:0";
+      const panel=shadow.querySelector("#controller");
+      panel.style.top=panel.style.left="0px";
+      return wrapper;
+    }
     switch (true) {
       case location.hostname == "www.amazon.com":
       case location.hostname == "www.reddit.com":
@@ -697,7 +707,8 @@ function initializeNow(document) {
 function setSpeed(video, speed) {
   log("setSpeed started: " + speed, 5);
   var speedvalue = speed.toFixed(2);
-  if (tc.settings.forceLastSavedSpeed) {
+  if (feedSite) setFeedRate(video, Number(speedvalue));
+  else if (tc.settings.forceLastSavedSpeed) {
     video.dispatchEvent(
       new CustomEvent("ratechange", {
         detail: { origin: "videoSpeed", speed: speedvalue }
