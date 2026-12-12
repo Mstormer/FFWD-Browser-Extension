@@ -1,6 +1,8 @@
 import SafariServices
 import AppKit
 
+// Receives "Open in FFWD" from the Safari extension (browser.runtime.sendNativeMessage)
+// and opens ffwd://open?url=…&t=… so FFWD continues from where the browser paused.
 final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     func beginRequest(with context: NSExtensionContext) {
         func reply(_ ok: Bool) {
@@ -15,7 +17,15 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
               url.host?.isEmpty == false, url.user == nil, url.password == nil,
               let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.amplifyinteractions.ffwd")
         else { reply(false); return }
-        NSWorkspace.shared.open([url], withApplicationAt: app, configuration: .init()) { app, error in
+        var target = url
+        if let t = (message["time"] as? NSNumber)?.doubleValue, t.isFinite, t > 0, t < 1e7 {
+            var c = URLComponents()
+            c.scheme = "ffwd"; c.host = "open"
+            c.queryItems = [URLQueryItem(name: "url", value: url.absoluteString),
+                            URLQueryItem(name: "t", value: String(format: "%.3f", t))]
+            if let u = c.url { target = u }
+        }
+        NSWorkspace.shared.open([target], withApplicationAt: app, configuration: .init()) { app, error in
             reply(app != nil && error == nil)
         }
     }
