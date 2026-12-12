@@ -1,7 +1,7 @@
 {
   "name": "FFWD",
   "short_name": "FFWD",
-  "version": "0.6.3.5",
+  "version": "0.6.3.6",
   "manifest_version": 2,
   "description": "Adjust video speed and open the current video in FFWD for macOS.",
   "homepage_url": "https://github.com/Mstormer/FFWD-Browser-Extension",
@@ -64,5 +64,19 @@
   "web_accessible_resources": [
     "inject.css",
     "shadow.css"
-  ]
+  ],
+  "commands": {
+    "open-ffwd": {
+      "suggested_key": {
+        "default": "Alt+Shift+F"
+      },
+      "description": "Open in FFWD"
+    }
+  },
+  "background": {
+    "scripts": [
+      "handoff.js",
+      "background.js"
+    ]
+  }
 }

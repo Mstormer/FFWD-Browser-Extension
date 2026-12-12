@@ -368,3 +368,10 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 });
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const api = globalThis.browser || chrome;
+  if (!api.commands?.getAll) return;
+  const cmd = (await api.commands.getAll()).find(c => c.name === "open-ffwd");
+  document.getElementById("ffwdKey").textContent = cmd?.shortcut || "Unassigned";
+});

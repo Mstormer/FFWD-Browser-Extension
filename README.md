@@ -20,9 +20,11 @@ Click **Open in FFWD** while a video is visible. The extension prefers a playing
 
 ## Controls and checks
 
+Press **Option+Shift+F** on macOS or **Alt+Shift+F** elsewhere to invoke Open in FFWD. The Mac helper is required for playback. Reassign it in Firefox under Add-ons → Gear → Manage Extension Shortcuts or in Chrome at `chrome://extensions/shortcuts`.
+
 Open **Settings & Shortcuts** to edit keys and increments. Defaults include S and D for slower and faster, R to reset, G for preferred speed, Z and X to seek and V for visibility.
 
-Run `node tests/feeds.cjs` and `node tests/playing.cjs` for simulated regression checks. Live site testing is pending. This repository contains source only.
+Run `node tests/shortcut.cjs`, `node tests/feeds.cjs` and `node tests/playing.cjs` for simulated regression checks. Live site testing is pending. This repository contains source only.
 
 ## License
 
