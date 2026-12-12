@@ -1,0 +1,96 @@
+const feedSite = /(^|\.)(facebook|instagram|reddit|redditmedia)\.com$/.test(location.hostname);
+let feedRate;
+function setFeedRate(video, rate) {
+  feedRate = video.playbackRate = rate;
+  tc.settings.lastSpeed=rate;
+  if (tc.settings.rememberSpeed) chrome.storage.sync.set({lastSpeed:rate});
+}
+
+function startFeed() {
+  defineVideoController();
+  if (tc.settings.rememberSpeed) feedRate = tc.settings.lastSpeed;
+  const marks = new WeakMap();
+  let current, overlay;
+  const sources=new WeakMap();
+  const roots = new Set();
+  // Observe each open player tree separately. Only inspect newly inserted subtrees.
+  const observer = new MutationObserver(records => {
+    for (const record of records)
+      for (const node of record.addedNodes) if (node.nodeType === 1) discover(node);
+  });
+  function discover(node) {
+    if (node.shadowRoot && !node.classList.contains('vsc-controller')) watch(node.shadowRoot);
+    for (const el of node.querySelectorAll('*'))
+      if (el.shadowRoot && !el.classList.contains('vsc-controller')) watch(el.shadowRoot);
+  }
+  function watch(root) {
+    if (roots.has(root)) return;
+    roots.add(root);
+    observer.observe(root,{subtree:true,childList:true});
+    discover(root);
+  }
+  watch(document);
+  function refresh() {
+    let best, box, score=0;
+    for (const root of roots) {
+      if (root.host && !root.host.isConnected) { roots.delete(root); continue; }
+      for (const v of root.querySelectorAll('video')) {
+        const r=v.getBoundingClientRect();
+        const w=Math.min(innerWidth,r.right)-Math.max(0,r.left);
+        const h=Math.min(innerHeight,r.bottom)-Math.max(0,r.top);
+        if (w<=0 || h<=0 || !v.checkVisibility({opacityProperty:true,visibilityProperty:true})) continue;
+        const s=document.fullscreenElement===v ? Infinity : w*h*(v.paused||v.ended?1:10);
+        if (s>score) { best=v; box=r; score=s; }
+      }
+    }
+    if (current!==best) {
+      if (current) {
+        marks.set(current,current.vsc.mark);
+        delete current.vsc;
+        overlay.remove();
+      }
+      current=best;
+      tc.mediaElements=current?[current]:[];
+      if (!current) return;
+      const c=current.vsc=Object.create(tc.videoController.prototype);
+      c.video=current;
+      c.mark=marks.get(current);
+      overlay=c.div=c.initializeControls();
+    }
+    if (!current) return;
+    // Restore once on a fresh source. Never overwrite a live player change on a timer.
+    if (current.currentSrc && sources.get(current)!==current.currentSrc) {
+      sources.set(current,current.currentSrc);
+      if (tc.settings.rememberSpeed && feedRate && current.playbackRate===1)
+        current.playbackRate=feedRate;
+    }
+    const parent=document.fullscreenElement || document.body;
+    if (overlay.parentNode!==parent) parent.append(overlay);
+    overlay.style.left=Math.max(0,box.left)+'px';
+    overlay.style.top=Math.max(0,box.top)+'px';
+
+    const indicator=current.vsc.speedIndicator;
+    const label=current.playbackRate.toFixed(2);
+    if (indicator.textContent!==label) indicator.textContent=label;
+    return current;
+  }
+  chrome.storage.onChanged.addListener((changes,area)=>{
+    if (area==='sync' && changes.keyBindings?.newValue)
+      tc.settings.keyBindings=changes.keyBindings.newValue;
+  });
+  window.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||
+       e.composedPath().some(x=>x.isContentEditable||x.matches?.('input,textarea,select,[role=textbox],[role=searchbox]'))) return;
+    const item=tc.settings.keyBindings.find(b=>b.key===e.keyCode);
+    if(!item || !refresh()) return;
+    if(String(item.force)==='true') {e.preventDefault(); e.stopImmediatePropagation();}
+    runAction(item.action,item.value);
+  },true);
+  refresh();
+  let ticks=0;
+  setInterval(()=>{
+    if(document.hidden) return;
+    if(++ticks%12===0) for(const root of roots) discover(root);
+    refresh();
+  },400);
+}

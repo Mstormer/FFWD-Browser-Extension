@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 import json,struct,subprocess,sys
-from urllib.parse import urlsplit
+import math
+from urllib.parse import urlsplit,urlencode
 
 def dispatch(msg,run=subprocess.run):
     url=msg['url']
@@ -9,7 +10,12 @@ def dispatch(msg,run=subprocess.run):
     parts=urlsplit(url)
     if parts.scheme not in ('http','https') or not parts.hostname or parts.username is not None:
         return False
-    return run(['/usr/bin/open','-b','com.amplifyinteractions.ffwd',url],
+    t=msg.get('time')
+    if isinstance(t,(int,float)) and not isinstance(t,bool) and math.isfinite(t) and 0<t<1e7:
+        target='ffwd://open?'+urlencode({'url':url,'t':f'{t:.3f}'})   # FFWD continues from where the browser paused
+    else:
+        target=url
+    return run(['/usr/bin/open','-b','com.amplifyinteractions.ffwd',target],
                stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=10).returncode==0
 
 if __name__=='__main__':

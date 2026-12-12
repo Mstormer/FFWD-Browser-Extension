@@ -1,0 +1,85 @@
+{
+  "name": "FFWD",
+  "short_name": "FFWD",
+  "version": "0.6.3.6",
+  "manifest_version": 3,
+  "description": "Adjust video speed and open the current video in FFWD for macOS.",
+  "homepage_url": "https://github.com/Mstormer/FFWD-Browser-Extension",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "activeTab",
+    "nativeMessaging",
+    "scripting"
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "all_frames": true,
+      "matches": [
+        "http://*/*",
+        "https://*/*",
+        "file:///*"
+      ],
+      "match_about_blank": true,
+      "exclude_matches": [
+        "https://plus.google.com/hangouts/*",
+        "https://hangouts.google.com/*",
+        "https://meet.google.com/*"
+      ],
+      "css": [
+        "inject.css"
+      ],
+      "js": [
+        "feeds.js",
+        "inject.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "inject.css",
+        "shadow.css"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "commands": {
+    "open-ffwd": {
+      "suggested_key": {
+        "default": "Alt+Shift+F"
+      },
+      "description": "Open in FFWD"
+    }
+  },
+  "background": {
+    "scripts": [
+      "handoff.js",
+      "background.js"
+    ],
+    "persistent": false
+  },
+  "action": {
+    "default_icon": {
+      "19": "icons/icon19.png",
+      "38": "icons/icon38.png",
+      "48": "icons/icon48.png"
+    },
+    "default_popup": "popup.html"
+  },
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*",
+    "file:///*"
+  ]
+}
