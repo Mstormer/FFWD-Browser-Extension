@@ -27,10 +27,13 @@
           break;
         }
       }
-      best={score,url:url || web(location.href),direct};
+      best={score,url:url || web(location.href),direct,time:Number.isFinite(v.currentTime)?v.currentTime:0,el:v};
     }
     for (const el of root.querySelectorAll("*")) if (el.shadowRoot) scan(el.shadowRoot);
   }
   scan(document);
-  return best;
+  if (!best) return null;
+  globalThis.__ffwdPick={el:best.el,score:best.score};   // paused later by pause.js, only after FFWD took the video
+  const {el,...row}=best;
+  return row;
 })();
