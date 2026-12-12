@@ -4,11 +4,11 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   document.querySelector("#about").addEventListener("click", function () {
-    window.open("https://github.com/Mstormer/FFWD");
+    window.open("https://amplifyinteractions.com/ffwd/");
   });
 
   document.querySelector("#feedback").addEventListener("click", function () {
-    window.open("https://github.com/Mstormer/FFWD-Browser-Extension");
+    window.open("https://github.com/Mstormer/FFWD");
   });
 
   document.querySelector("#enable").addEventListener("click", function () {
@@ -72,3 +72,10 @@ document.addEventListener("DOMContentLoaded", () => {
     finally { send.disabled=false; }
   };
 });
+
+// the shortcut beside the button, as keycaps (same as the settings page)
+(globalThis.browser?.commands?.getAll ? browser.commands.getAll() : new Promise((r) => chrome.commands?.getAll ? chrome.commands.getAll(r) : r([])))
+  .then((cmds) => {
+    const c = (cmds || []).find((x) => x.shortcut), box = document.getElementById("sendKey");
+    if (c && box) box.replaceChildren(...c.shortcut.split("+").map((k) => Object.assign(document.createElement("kbd"), { textContent: k })));
+  }).catch(() => {});

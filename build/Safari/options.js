@@ -373,5 +373,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const api = globalThis.browser || chrome;
   if (!api.commands?.getAll) return;
   const cmd = (await api.commands.getAll()).find(c => c.name === "open-ffwd");
-  document.getElementById("ffwdKey").textContent = cmd?.shortcut || "Unassigned";
+  const box = document.getElementById("ffwdKey"), keys = (cmd?.shortcut || "").split("+").filter(Boolean);
+  box.replaceChildren(...(keys.length ? keys.map((k) => Object.assign(document.createElement("kbd"), { textContent: k })) : [Object.assign(document.createElement("span"), { className: "unset", textContent: "Not set" })]));
 });

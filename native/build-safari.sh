@@ -20,7 +20,7 @@ for f in "$P/FFWD Extension.xcodeproj/"project.xcproj "$P/FFWD Extension.xcodepr
 done
 xcodebuild -quiet -project "$P/FFWD Extension.xcodeproj" -scheme "FFWD Extension" -configuration Release \
   -derivedDataPath "$OUT/DerivedData" CODE_SIGN_IDENTITY="${CODE_SIGN_IDENTITY:--}" CODE_SIGN_STYLE=Manual \
-  DEVELOPMENT_TEAM="${DEVELOPMENT_TEAM:-}" build
+  DEVELOPMENT_TEAM="${DEVELOPMENT_TEAM:-}" ENABLE_HARDENED_RUNTIME=YES CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO OTHER_CODE_SIGN_FLAGS="--timestamp" build
 mkdir -p build/Safari-App
 [[ -d "build/Safari-App/FFWD Extension.app" ]] && /usr/bin/trash "build/Safari-App/FFWD Extension.app"
 cp -R "$OUT/DerivedData/Build/Products/Release/FFWD Extension.app" build/Safari-App/
