@@ -12,25 +12,24 @@
       <img src="icons/icon128.png" alt="" width="44" height="44" />
       <div>
         <h1>FFWD</h1>
-        <p class="sub">Playback speed controls and Open in FFWD</p>
+        <p class="sub">Speed keys for web video, and one key to continue in FFWD on your Mac</p>
       </div>
     </header>
 
     <main>
       <section class="card">
         <h2>Open in FFWD</h2>
-        <div class="line">
-          <div>
-            <div class="label">Keyboard shortcut</div>
-            <p class="hint">Change it in Firefox under Add-ons › Manage extension shortcuts, or in Chrome at chrome://extensions/shortcuts.</p>
-          </div>
-          <kbd id="ffwdKey">Alt+Shift+F</kbd>
+        <div class="hero">
+          <div class="caps" id="ffwdKey"><kbd>Alt</kbd><kbd>Shift</kbd><kbd>F</kbd></div>
+          <p class="hint">Sends the video playing in this tab to FFWD and pauses it here. FFWD carries on from the same moment.</p>
+          <p class="hint">Change the keys in Firefox under Add-ons › Manage Extension Shortcuts, or in Chrome at chrome://extensions/shortcuts</p>
         </div>
       </section>
 
       <section class="card">
         <h2>Speed shortcuts</h2>
-        <p class="hint">Click a key field and press the key to use. Values are speed steps or seconds.</p>
+        <p class="hint">Click a key field and press the key to use. Values are speed steps or seconds</p>
+        <div class="customs head" aria-hidden="true"><span class="customDo">Action</span><span class="customKey">Key</span><span class="customValue">Value</span></div>
         <div id="customs">
         <div class="row customs" id="display">
           <select class="customDo"><option value="display">Show or hide controller</option></select>
@@ -117,12 +116,12 @@
       <div class="actions">
         <button id="save" class="primary">Save</button>
         <button id="restore">Restore defaults</button>
-        <button id="experimental" class="ghost">Show experimental options</button>
         <span id="status" role="status"></span>
+        <button id="experimental" class="link">Show experimental options</button>
       </div>
 
       <section class="card" id="faq">
-        <h2>Controls not appearing?</h2>
+        <h2>When the controller doesn’t appear</h2>
         <p class="hint">The controller works with HTML5 audio and video only. Most sites use HTML5 today; if a site still uses a plugin player, the controller cannot attach to it.</p>
       </section>
 
