@@ -1,73 +1,92 @@
-* { box-sizing: border-box; }
+* {
+  line-height: 1.9em;
+  font-family: sans-serif;
+  font-size: 13px;
+}
+
+:host(:hover) #controls {
+  display: inline;
+}
 
 #controller {
   position: absolute;
   top: 0;
   left: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  height: 32px;
-  padding: 0 4px 0 10px;
+
+  background: black;
+  color: white;
+
+  border-radius: 5px;
+  padding: 5px;
   margin: 10px 10px 10px 15px;
-  border-radius: 999px;
-  background: rgba(18, 18, 20, 0.72);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
-  color: #fff;
-  font: 600 13px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
+
   cursor: default;
   z-index: 9999999;
-  transition: opacity 0.18s ease;
 }
 
-.draggable {
-  padding-right: 6px;
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
+#controller:hover {
+  opacity: 0.7;
 }
-.draggable::after { content: "\00D7"; margin-left: 1px; opacity: 0.6; font-weight: 500; }
-.draggable:active, #controller.dragging { cursor: grabbing; }
+
+#controller:hover > .draggable {
+  margin-right: 0.8em;
+}
 
 #controls {
   display: none;
-  align-items: center;
-  gap: 2px;
-  padding-left: 4px;
-  border-left: 1px solid rgba(255, 255, 255, 0.14);
 }
-:host(:hover) #controls, #controller.dragging #controls { display: inline-flex; }
-:host(:hover) .draggable, #controller.dragging .draggable { padding-right: 2px; }
+
+#controller.dragging {
+  cursor: -webkit-grabbing;
+  cursor: -moz-grabbing;
+  opacity: 0.7;
+}
+
+#controller.dragging #controls {
+  display: inline;
+}
+
+.draggable {
+  cursor: -webkit-grab;
+  cursor: -moz-grab;
+}
+
+.draggable:active {
+  cursor: -webkit-grabbing;
+  cursor: -moz-grabbing;
+}
 
 button {
-  all: unset;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  color: #fff;
   cursor: pointer;
-  transition: background-color 0.12s ease, opacity 0.12s ease;
+  color: black;
+  background: white;
+  font-weight: bold;
+  border-radius: 5px;
+  padding: 3px 6px 3px 6px;
+  font-size: 14px;
+  line-height: 14px;
+  border: 1px solid white;
+  font-family: "Lucida Console", Monaco, monospace;
+  margin-bottom: 2px;
 }
-button svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  pointer-events: none;
+
+button:focus {
+  outline: 0;
 }
-button:hover { background: rgba(255, 255, 255, 0.16); }
-button:active { background: rgba(255, 255, 255, 0.26); }
-button:focus-visible { outline: 2px solid #ff7a5c; outline-offset: 1px; }
-button.rw, button.hideButton { opacity: 0.7; }
-button.rw:hover, button.hideButton:hover { opacity: 1; }
+
+button:hover {
+  opacity: 1;
+}
+
+button:active {
+  background: #ccc;
+}
+
+button.rw {
+  opacity: 0.65;
+}
+
+button.hideButton {
+  opacity: 0.65;
+  margin-right: 2px;
+}

@@ -302,26 +302,12 @@ function defineVideoController() {
     label.textContent=speed;
     const buttons=document.createElement("span");
     buttons.id="controls";
-    const icons={
-      rewind:"M11 6 5 12l6 6M19 6l-6 6 6 6",
-      slower:"M6 12h12",
-      faster:"M12 6v12M6 12h12",
-      advance:"M13 6l6 6-6 6M5 6l6 6-6 6",
-      display:"M7 7l10 10M17 7 7 17"};
-    const labels={rewind:"Rewind",slower:"Slower",faster:"Faster",advance:"Advance",display:"Hide"};
-    for (const [action,cls] of [["rewind","rw"],["slower",""],["faster",""],["advance","rw"],["display","hideButton"]]) {
+    for (const [action,text,cls] of [["rewind","«","rw"],["slower","−",""],["faster","+",""],["advance","»","rw"],["display","×","hideButton"]]) {
       const button=document.createElement("button");
       button.type="button";
       button.dataset.action=action;
+      button.textContent=text;
       button.className=cls;
-      button.title=labels[action];button.setAttribute("aria-label",labels[action]);
-      const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
-      svg.setAttribute("viewBox","0 0 24 24");
-      svg.setAttribute("aria-hidden","true");
-      const path=document.createElementNS("http://www.w3.org/2000/svg","path");
-      path.setAttribute("d",icons[action]);
-      svg.append(path);
-      button.append(svg);
       buttons.append(button);
     }
     panel.append(label,buttons);
