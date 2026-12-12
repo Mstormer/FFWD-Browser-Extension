@@ -32,3 +32,7 @@ button {
 .hide {
   display: none;
 }
+body { min-width: 210px; font: 13px system-ui; }
+button { padding: 6px; cursor: pointer; }
+#send { background: #006a71; color: white; font-weight: 600; text-shadow: none; }
+#result:not(:empty) { margin: 8px 0; line-height: 1.4; }
