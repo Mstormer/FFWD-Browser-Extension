@@ -174,7 +174,7 @@ function validate() {
           var regexp = new RegExp(match);
         } catch (err) {
           status.textContent =
-            "Error: Invalid blacklist regex: " + match + ". Unable to save";
+            "Invalid site pattern: " + match + ". Not saved.";
           valid = false;
           return;
         }
@@ -228,7 +228,7 @@ function save_options() {
     function () {
       // Update status to let user know options were saved.
       var status = document.getElementById("status");
-      status.textContent = "Options saved";
+      status.textContent = "Settings saved";
       setTimeout(function () {
         status.textContent = "";
       }, 1000);
@@ -308,7 +308,7 @@ function restore_defaults() {
       .forEach((button) => button.click()); // Remove added shortcuts
     // Update status to let user know options were saved.
     var status = document.getElementById("status");
-    status.textContent = "Default options restored";
+    status.textContent = "Defaults restored";
     setTimeout(function () {
       status.textContent = "";
     }, 1000);

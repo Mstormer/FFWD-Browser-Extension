@@ -1,6 +1,8 @@
 import json, shutil, zipfile
 from pathlib import Path
 root=Path(__file__).resolve().parent
+# Public key that pins the Chrome extension ID to icfbghdedlfaeogfbjflhgoibpfninje (native/Install.command registers that ID).
+CHROME_KEY='MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2o9FekOyIbrFjezZuhEpKrvgcGTqFgbn6NDrj4I/QC6tB+xScH961XDNEP4OWvZftt9Hu12Wa5hKlt6FKL0kRW3/rbX/D1h2vJZHE3WXvlqH5BKkOjYilRPUGMaeASYATB7/AhwFyfmuBuRWADR51iLTkppMo26yGTi/nwF9dkURnf6oIZh1j5s88dmh5vWQdcyR64pIS68oEu0S/FyhltzK2yzBOoAPd7Pnj19PZtAxs+E9byO7jSg/L0BkUasXF4IkPczKNQ0dham+mBSez3O8UqStriTkheM8Sgapy4C9VcJwNYMDfiva5PedltBViSRIItliaE/OwA4rmMvYMwIDAQAB'
 for browser in ['Firefox','Chrome','Safari']:
     dst=root/'build'/browser
     dst.mkdir(parents=True,exist_ok=True)
@@ -13,6 +15,7 @@ for browser in ['Firefox','Chrome','Safari']:
         m['permissions'].append('scripting')
         m['host_permissions']=['http://*/*','https://*/*','file:///*']
         m['web_accessible_resources']=[dict(resources=m['web_accessible_resources'],matches=['<all_urls>'])]
+        if browser=='Chrome': m['key']=CHROME_KEY
     with zipfile.ZipFile(dst.with_suffix('.zip'),'w',zipfile.ZIP_DEFLATED) as z:
         for file in ['handoff.js','background.js','worker.js','inject.js','feeds.js','playing.js','pause.js','inject.css','shadow.css','options.html','options.css','options.js','popup.html','popup.js','popup.css','LICENSE']+[str(p.relative_to(root)) for p in (root/'icons').glob('*.png')]:
             (dst/file).parent.mkdir(exist_ok=True,parents=True)

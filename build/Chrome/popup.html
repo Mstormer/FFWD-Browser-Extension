@@ -1,19 +1,26 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
     <title>FFWD</title>
     <link rel="stylesheet" href="popup.css" />
     <script src="handoff.js"></script>
     <script src="popup.js"></script>
   </head>
-  <body><button id="send">Open in FFWD</button><div id="result" role="status"></div><hr />
-    <button id="enable" class="hide">Enable</button>
-    <button id="disable">Disable</button>
-    <span id="status" class="hide"></span>
-    <hr />
-    <button id="config">Settings &amp; Shortcuts</button>
-    <hr />
-    <button id="feedback" class="secondary">Project</button>
-    <button id="about" class="secondary">FFWD for Mac</button>
+  <body>
+    <div class="brand"><img src="icons/icon48.png" alt="" width="24" height="24" /><span>FFWD</span></div>
+    <button id="send" class="primary">Open in FFWD</button>
+    <div id="result" role="status"></div>
+    <div class="group">
+      <button id="enable" class="hide">Enable speed controls</button>
+      <button id="disable">Disable speed controls</button>
+      <span id="status" class="hide"></span>
+      <button id="config">Settings and shortcuts</button>
+    </div>
+    <div class="foot">
+      <button id="about" class="link">FFWD for Mac</button>
+      <button id="feedback" class="link">Source</button>
+    </div>
   </body>
 </html>
