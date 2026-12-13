@@ -11,14 +11,9 @@ var tc = {
     forceLastSavedSpeed: false, //default: false
     audioBoolean: false, // default: false
     startHidden: false, // default: false
-    controllerOpacity: 0.3, // default: 0.3
+    controllerOpacity: 0.4, // default: 0.4
     keyBindings: [],
-    blacklist: `\
-      twitter.com
-      vine.co
-      imgur.com
-      teams.microsoft.com
-    `.replace(regStrip, ""),
+    blacklist: "teams.microsoft.com".replace(regStrip, ""),
     defaultLogLevel: 4,
     logLevel: 3
   },
@@ -63,15 +58,15 @@ chrome.storage.sync.get(tc.settings, function (storage) {
     // UPDATE
     tc.settings.keyBindings.push({
       action: "slower",
-      key: Number(storage.slowerKeyCode) || 83,
+      key: Number(storage.slowerKeyCode) || 65,
       value: Number(storage.speedStep) || 0.1,
       force: false,
       predefined: true
     }); // default S
     tc.settings.keyBindings.push({
       action: "faster",
-      key: Number(storage.fasterKeyCode) || 68,
-      value: Number(storage.speedStep) || 0.1,
+      key: Number(storage.fasterKeyCode) || 83,
+      value: Number(storage.speedStep) || 0.2,
       force: false,
       predefined: true
     }); // default: D
@@ -98,8 +93,8 @@ chrome.storage.sync.get(tc.settings, function (storage) {
     }); // default: R
     tc.settings.keyBindings.push({
       action: "fast",
-      key: Number(storage.fastKeyCode) || 71,
-      value: Number(storage.fastSpeed) || 1.8,
+      key: Number(storage.fastKeyCode) || 68,
+      value: Number(storage.fastSpeed) || 2,
       force: false,
       predefined: true
     }); // default: G
@@ -127,6 +122,15 @@ chrome.storage.sync.get(tc.settings, function (storage) {
   tc.settings.startHidden = Boolean(storage.startHidden);
   tc.settings.controllerOpacity = Number(storage.controllerOpacity);
   tc.settings.blacklist = String(storage.blacklist);
+
+  // Apply saved shortcut and simple setting changes to open tabs right away.
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "sync") return;
+    if (changes.keyBindings) tc.settings.keyBindings = changes.keyBindings.newValue || [];
+    for (const k of ["rememberSpeed", "forceLastSavedSpeed", "audioBoolean"])
+      if (changes[k]) tc.settings[k] = Boolean(changes[k].newValue);
+    if (changes.controllerOpacity) tc.settings.controllerOpacity = Number(changes.controllerOpacity.newValue);
+  });
 
   // ensure that there is a "display" binding (for upgrades from versions that had it as a separate binding)
   if (
@@ -832,23 +836,18 @@ function pause(v) {
   }
 }
 
+// Reset (R) and Preferred speed (D) toggle: pressing the key again goes back
+// to the speed the video had before the first press.
 function resetSpeed(v, target) {
-  if (v.playbackRate === target) {
-    if (v.playbackRate === getKeyBindings("reset")) {
-      if (target !== 1.0) {
-        log("Resetting playback speed to 1.0", 4);
-        setSpeed(v, 1.0);
-      } else {
-        log('Toggling playback speed to "fast" speed', 4);
-        setSpeed(v, getKeyBindings("fast"));
-      }
-    } else {
-      log('Toggling playback speed to "reset" speed', 4);
-      setSpeed(v, getKeyBindings("reset"));
-    }
-  } else {
-    log('Toggling playback speed to "reset" speed', 4);
-    setKeyBindings("reset", v.playbackRate);
+  const vsc = v.vsc || v;
+  if (v.playbackRate === target && vsc.speedBeforeToggle !== undefined) {
+    const back = vsc.speedBeforeToggle;
+    vsc.speedBeforeToggle = undefined;
+    log("Toggling playback speed back to " + back, 4);
+    setSpeed(v, back);
+  } else if (v.playbackRate !== target) {
+    vsc.speedBeforeToggle = v.playbackRate;
+    log("Toggling playback speed to " + target, 4);
     setSpeed(v, target);
   }
 }
@@ -893,6 +892,8 @@ function handleDrag(video, e) {
   ];
 
   const startDragging = (e) => {
+    // The release was missed (e.g. the page started its own drag): let go.
+    if (e.buttons === 0) return stopDragging();
     let style = shadowController.style;
     let dx = e.clientX - initialMouseXY[0];
     let dy = e.clientY - initialMouseXY[1];
@@ -901,17 +902,23 @@ function handleDrag(video, e) {
   };
 
   const stopDragging = () => {
-    parentElement.removeEventListener("mousemove", startDragging);
-    parentElement.removeEventListener("mouseup", stopDragging);
-    parentElement.removeEventListener("mouseleave", stopDragging);
+    window.removeEventListener("mousemove", startDragging, true);
+    window.removeEventListener("mouseup", stopDragging, true);
+    window.removeEventListener("blur", stopDragging);
+    window.removeEventListener("dragstart", blockDrag, true);
+    window.removeEventListener("dragend", stopDragging, true);
 
     shadowController.classList.remove("dragging");
     video.classList.remove("vcs-dragging");
   };
 
-  parentElement.addEventListener("mouseup", stopDragging);
-  parentElement.addEventListener("mouseleave", stopDragging);
-  parentElement.addEventListener("mousemove", startDragging);
+  const blockDrag = (ev) => ev.preventDefault();
+  window.addEventListener("dragstart", blockDrag, true);
+  window.addEventListener("dragend", stopDragging, true);
+  window.addEventListener("mouseup", stopDragging, true);
+  window.addEventListener("blur", stopDragging);
+  window.addEventListener("mousemove", startDragging, true);
+  e.preventDefault();
 }
 
 var timer = null;

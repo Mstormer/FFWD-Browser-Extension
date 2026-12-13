@@ -23,14 +23,14 @@ Done when the dashboard shows **Add new item** with no registration prompt.
 
 - **Remove the `"key"` field** from the store zip's `manifest.json`. The store rejects uploads that contain it, and gives the item its own ID.
 - **That means a new extension ID.** The pinned ID (from the `key`, used for unsigned installs) won't be the store ID. After the first upload, add the store ID to `allowed_origins` in FFWD's native messaging host manifest (`chrome-extension://<store-id>/`), or **Open in FFWD will fail** for store installs. Keep both IDs listed so hand-installed copies keep working.
-- Done by hand: `build/FFWD-Chrome-WebStore-0.7.0.zip` is `build/Chrome` with `key` removed. `build.py` does not make it, so rebuild it after any change.
+- Done by hand: `build/FFWD-Chrome-WebStore-0.5.0.zip` is `build/Chrome` with `key` removed. `build.py` does not make it, so rebuild it after any change.
 - Keep `ffwd-chrome-extension-key.pem` private. Never upload it or put it in the zip.
 
 ## 3. Checklist for the listing
 
 | Item | Source | Status |
 |---|---|---|
-| Package zip | `build/FFWD-Chrome-WebStore-0.7.0.zip` (no `key`) | ready |
+| Package zip | `build/FFWD-Chrome-WebStore-0.5.0.zip` (no `key`) | ready |
 | Store icon 128×128 PNG | `icons/icon128.png` (Google wants 96×96 artwork with 16 px transparent padding) | check the padding |
 | Screenshots, 1–5, 1280×800 (or 640×400), square corners | none yet | to make |
 | Small promo tile 440×280 | optional, but listings without one rank lower | to make |
@@ -65,7 +65,7 @@ A new publisher can have at most 2 items at first. Review usually takes up to a 
 > • Set your own shortcuts and steps in Settings.
 >
 > Open in FFWD
-> • Send the video you're watching to the FFWD app with one click or a shortcut (Alt+Shift+F by default).
+> • Send the video you're watching to the FFWD app with one click or a shortcut (Option+F by default).
 > • The browser video pauses and FFWD picks up at the same moment.
 > • Picks the right video when a page has several, including feeds.
 >
@@ -116,3 +116,10 @@ Check the default keys (D/S) and the "not installed" message against the current
 - Decided: keep all-sites host access. Expect a possibly longer first review.
 - Saved as a draft: description (with the Video Speed Controller credit), URLs, category Tools, English, single purpose, all permission justifications.
 - Still open: store icon upload, at least one 1280×800 screenshot, data-usage ticks, a live privacy policy URL, then Submit for review.
+
+## 8. Submitted (2026-12-12)
+
+- Submitted for review as "FFWD – Video Speed Control" 0.5.0 (`build/FFWD-Chrome-WebStore-0.5.0.zip`). Status: Pending review, which is in-depth because of the all-sites host permission.
+- Listing: icon, 2 screenshots (video, settings), small and marquee promo tiles, official URL amplifyinteractions.com (verified in Search Console), privacy policy https://amplifyinteractions.com/privacy, test instructions.
+- Still open: the FFWD Mac app's native host `allowed_origins` must include `chrome-extension://aimdbccjlhmhfogokiggnffkddighghm/`. The privacy page has its extension section (live 2026-12-12).
+- Next update: raise the version (e.g. 0.5.1), rebuild, strip `key`, zip, upload, resubmit.

@@ -8,21 +8,17 @@ var tcDefaults = {
   startHidden: false, // default: false
   forceLastSavedSpeed: false, //default: false
   enabled: true, // default enabled
-  controllerOpacity: 0.3, // default: 0.3
+  controllerOpacity: 0.4, // default: 0.4
   keyBindings: [
     { action: "display", key: 86, value: 0, force: false, predefined: true }, // V
-    { action: "slower", key: 83, value: 0.1, force: false, predefined: true }, // S
-    { action: "faster", key: 68, value: 0.1, force: false, predefined: true }, // D
+    { action: "slower", key: 65, value: 0.1, force: false, predefined: true }, // A
+    { action: "faster", key: 83, value: 0.2, force: false, predefined: true }, // S
     { action: "rewind", key: 90, value: 10, force: false, predefined: true }, // Z
     { action: "advance", key: 88, value: 10, force: false, predefined: true }, // X
     { action: "reset", key: 82, value: 1, force: false, predefined: true }, // R
-    { action: "fast", key: 71, value: 1.8, force: false, predefined: true } // G
+    { action: "fast", key: 68, value: 2, force: false, predefined: true } // D
   ],
-  blacklist: `
-    twitter.com
-    imgur.com
-    teams.microsoft.com
-  `.replace(regStrip, "")
+  blacklist: "teams.microsoft.com".replace(regStrip, "")
 };
 
 var keyBindings = [];
@@ -148,7 +144,7 @@ function createKeyBindings(item) {
   const action = item.querySelector(".customDo").value;
   const key = item.querySelector(".customKey").keyCode;
   const value = Number(item.querySelector(".customValue").value);
-  const force = item.querySelector(".customForce").value;
+  const force = String(!!item.querySelector(".customForce")?.checked);
   const predefined = !!item.id; //item.id ? true : false;
 
   keyBindings.push({
@@ -189,7 +185,7 @@ function save_options() {
     return;
   }
   keyBindings = [];
-  Array.from(document.querySelectorAll(".customs")).forEach((item) =>
+  Array.from(document.querySelectorAll(".customs:not(.head)")).forEach((item) =>
     createKeyBindings(item)
   ); // Remove added shortcuts
 
@@ -278,8 +274,8 @@ function restore_options() {
         );
         document.querySelector("#" + item["action"] + " .customValue").value =
           item["value"];
-        document.querySelector("#" + item["action"] + " .customForce").value =
-          item["force"];
+        document.querySelector("#" + item["action"] + " .customForce").checked =
+          String(item["force"]) === "true";
       } else {
         // new ones
         add_shortcut();
@@ -294,7 +290,7 @@ function restore_options() {
           item["key"]
         );
         dom.querySelector(".customValue").value = item["value"];
-        dom.querySelector(".customForce").value = item["force"];
+        dom.querySelector(".customForce").checked = String(item["force"]) === "true";
       }
     }
   });
@@ -315,11 +311,6 @@ function restore_defaults() {
   });
 }
 
-function show_experimental() {
-  document
-    .querySelectorAll(".customForce")
-    .forEach((item) => (item.style.display = "inline-block"));
-}
 
 document.addEventListener("DOMContentLoaded", function () {
   restore_options();
@@ -329,9 +320,6 @@ document.addEventListener("DOMContentLoaded", function () {
   document
     .getElementById("restore")
     .addEventListener("click", restore_defaults);
-  document
-    .getElementById("experimental")
-    .addEventListener("click", show_experimental);
 
   function eventCaller(event, className, funcName) {
     if (!event.target.classList || !event.target.classList.contains(className)) {
@@ -375,4 +363,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   const cmd = (await api.commands.getAll()).find(c => c.name === "open-ffwd");
   const box = document.getElementById("ffwdKey"), keys = (cmd?.shortcut || "").split("+").filter(Boolean);
   box.replaceChildren(...(keys.length ? keys.map((k) => Object.assign(document.createElement("kbd"), { textContent: k })) : [Object.assign(document.createElement("span"), { className: "unset", textContent: "Not set" })]));
+});
+
+// Open the browser's own shortcut editor (extensions can't set their own keys).
+document.addEventListener("DOMContentLoaded", () => {
+  const api = globalThis.browser || chrome;
+  document.getElementById("changeFfwdKey").addEventListener("click", () => {
+    if (api.commands?.openShortcutSettings) return api.commands.openShortcutSettings(); // Firefox 137+
+    if (navigator.userAgent.includes("Firefox")) return alert("Open Add-ons, click the gear and choose Manage Extension Shortcuts");
+    api.tabs.create({ url: "chrome://extensions/shortcuts" });
+  });
 });
