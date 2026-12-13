@@ -1,0 +1,93 @@
+# FFWD on addons.mozilla.org (AMO)
+
+Working notes for listing the FFWD extension publicly on AMO. Not committed. Nothing here has been uploaded or submitted.
+
+## 1. Package check (2026-12-12)
+
+- File to upload: `build/Firefox.zip` (from `python3 build.py`), version **0.5.0**.
+- Add-on ID: `ffwd@amplifyinteractions.com` (new on 2026-12-12; the old `vsc-feeds@ericlouw.local`, signed unlisted as 0.7.0, belongs to a different Mozilla account). Changed in `manifest.json`, `native/Install.command` and `INSTALL.md`. FFWD's `Player/AddOns.swift` (`firefoxID`) must change too.
+- `data_collection_permissions.required: ["none"]`: present. No `key` field.
+- `web-ext lint` 10.10.0: 0 errors, 0 warnings, 0 notices.
+- **Manifest version: the Firefox build is MV2**, not MV3. AMO still accepts and signs MV2 for Firefox, and lint passes. Moving to MV3 is a separate change: in Firefox MV3, all-sites host access is optional and off until the user grants it, so the speed controller would not run on any page until then. Kept MV2 for 0.5.0 unless you say otherwise.
+- Version: 0.5.0 is fine, since the new ID has no history on AMO.
+
+## 2. Listing
+
+**Name:** FFWD
+
+**Add-on URL slug:** `ffwd` (or `ffwd-video` if taken)
+
+**Summary** (≤250 chars; this is 199):
+> Control video speed on any site with keyboard shortcuts, and open the video you're watching in FFWD, the fast video player for macOS, right where you left off. No servers, no analytics.
+
+**Description:**
+> FFWD brings video speed control to every website, and hands videos off to FFWD for macOS.
+>
+> Speed control
+> • Speed up (S), slow down (A), rewind (Z), skip ahead (X), reset (R) and jump to your preferred speed (D) on any HTML5 video.
+> • A small on-video speed display you can hide (V).
+> • Optionally remember your last speed.
+> • Set your own shortcuts and steps in Settings.
+>
+> Open in FFWD
+> • Send the video you're watching to the FFWD app with one click or a shortcut (Alt+F by default).
+> • The browser video pauses and FFWD picks up at the same moment.
+> • Picks the right video when a page has several, including feeds.
+>
+> Open in FFWD needs the FFWD app for macOS, from https://amplifyinteractions.com/ffwd/. Speed control works without it.
+>
+> Privacy: FFWD has no servers and no analytics. Your settings stay in your browser, and the video's address and time go only to the FFWD app on your Mac.
+>
+> Based on Video Speed Controller (MIT licence). Made by Amplify Interactions LLC.
+
+**Categories (Firefox):** Photos, Music & Videos
+
+**Tags (optional):** video, speed, playback, macos
+
+**Homepage:** https://amplifyinteractions.com/ffwd/
+
+**Support site:** https://github.com/Mstormer/FFWD/issues
+
+**Support email:** optional; a support address on amplifyinteractions.com if you have one.
+
+**License:** MIT (matches `LICENSE`).
+
+**Experimental / requires payment:** No / No.
+
+**Icon:** `icons/icon128.png` (AMO takes the icon from the package; upload is optional).
+
+**Screenshots:** `CHROME-STORE.md` has none yet. AMO doesn't require any, but one helps. When the Chrome one exists (1280×800), reuse it here.
+
+## 3. Privacy policy (paste into AMO's Privacy Policy field)
+
+> FFWD browser extension: privacy policy
+>
+> The FFWD extension, by Amplify Interactions LLC, collects no personal data and sends nothing to us or to any third party.
+>
+> • Settings you choose are saved in your browser's extension storage.
+> • When you choose Open in FFWD, the address of the page or video and its playback time go straight to the FFWD app on your own Mac through the browser's native messaging. They don't leave your computer.
+> • The extension has no analytics, ads or tracking, and loads no remote code.
+>
+> Questions: https://github.com/Mstormer/FFWD/issues
+
+## 4. Upload questions
+
+- **Distribution:** On this site (listed).
+- **Compatibility:** Firefox desktop only (untick Android).
+- **Source code:** **No**. No minifier, bundler or transpiler is used; the package is the plain source.
+
+## 5. Notes to reviewer
+
+> No account or login needed. The code is plain, hand-written JavaScript with no build step; the package is the source (also at https://github.com/Mstormer/FFWD-Browser-Extension).
+>
+> What it does: a content script (inject.js, feeds.js) adds speed controls to HTML5 videos on any page; that is why it matches all http/https/file pages. Google Meet and Hangouts are excluded.
+>
+> Native messaging (nativeMessaging permission): when the user clicks "Open in FFWD" in the popup or presses Alt+F, the background script (handoff.js) runs playing.js in the active tab (activeTab) to find the playing video and its time, then sends one message {url, time} to the native host "com.amplifyinteractions.ffwd". That host is a short Python script installed by the FFWD macOS app (source: native/host.py in the repository). It checks the URL is http/https without credentials, then runs `/usr/bin/open -b com.amplifyinteractions.ffwd` with that URL to open it in the FFWD app, and replies {ok: true/false}. Nothing is sent over the network by the extension.
+>
+> Testing without the Mac app: open any page with an HTML5 video (e.g. a YouTube video), press S to speed up, A to slow down, R to reset, and watch the speed overlay. Settings are under the add-on's Options. Clicking "Open in FFWD" without the app installed opens https://amplifyinteractions.com/ffwd/ in a new tab and shows "FFWD for Mac isn't installed. Opened the download page." To test the hand-off itself you need macOS with the FFWD app (free download at the link above).
+
+## 6. Status
+
+- 2026-12-12: add-on ID stays `vsc-feeds@ericlouw.local`; amplifyinteractionsllc was added as owner. 0.5.0 signed unlisted (bundled in FFWD 0.5.0 as `build/FFWD-Firefox.xpi`).
+- 2026-12-13: name, slug `ffwd`, summary, description and homepage saved. 0.5.1 (`build/FFWD-Firefox-0.5.1.zip`, version set by `FIREFOX_VERSION` in build.py) submitted, awaiting review.
+- Still to check: category, support link, privacy policy, screenshots on the product page.
