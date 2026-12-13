@@ -1,92 +1,66 @@
-* {
-  line-height: 1.9em;
-  font-family: sans-serif;
-  font-size: 13px;
-}
-
-:host(:hover) #controls {
-  display: inline;
-}
+* { box-sizing: border-box; }
 
 #controller {
   position: absolute;
   top: 0;
   left: 0;
-
-  background: black;
-  color: white;
-
-  border-radius: 5px;
-  padding: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 0 12px;
   margin: 10px 10px 10px 15px;
-
+  border-radius: 16px;
+  background: rgba(15, 15, 16, 0.86);
+  color: #ededed;
+  font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   cursor: default;
   z-index: 9999999;
-}
-
-#controller:hover {
-  opacity: 0.7;
-}
-
-#controller:hover > .draggable {
-  margin-right: 0.8em;
-}
-
-#controls {
-  display: none;
-}
-
-#controller.dragging {
-  cursor: -webkit-grabbing;
-  cursor: -moz-grabbing;
-  opacity: 0.7;
-}
-
-#controller.dragging #controls {
-  display: inline;
+  transition: opacity 0.15s ease;
 }
 
 .draggable {
-  cursor: -webkit-grab;
-  cursor: -moz-grab;
+  color: #ff7a5c;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
 }
+.draggable::after { content: "\00D7"; }
+.draggable:active, #controller.dragging { cursor: grabbing; }
 
-.draggable:active {
-  cursor: -webkit-grabbing;
-  cursor: -moz-grabbing;
-}
+#controls { display: none; align-items: center; padding-left: 6px; }
+:host(:hover) #controls, #controller.dragging #controls { display: inline-flex; }
+:host(:hover) #controller, #controller.dragging { padding-right: 4px; }
 
 button {
+  all: unset;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  color: #ededed;
   cursor: pointer;
-  color: black;
-  background: white;
-  font-weight: bold;
-  border-radius: 5px;
-  padding: 3px 6px 3px 6px;
-  font-size: 14px;
-  line-height: 14px;
-  border: 1px solid white;
-  font-family: "Lucida Console", Monaco, monospace;
-  margin-bottom: 2px;
 }
-
-button:focus {
-  outline: 0;
+button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
 }
-
-button:hover {
-  opacity: 1;
-}
-
-button:active {
-  background: #ccc;
-}
-
-button.rw {
-  opacity: 0.65;
-}
-
-button.hideButton {
-  opacity: 0.65;
-  margin-right: 2px;
-}
+button:hover { background: rgba(255, 255, 255, 0.14); }
+button:active { background: rgba(255, 255, 255, 0.22); }
+button:focus-visible { outline: 2px solid #ff7a5c; outline-offset: 1px; }
