@@ -10,7 +10,7 @@ Control HTML5 video speed in Firefox, Chrome and Safari. On macOS, choose **Open
 
 Open in FFWD also needs the FFWD Mac app. The speed keys work without it.
 
-The easiest way to install it is FFWD › Settings › Add-ons, which also installs the [Alfred recording workflow](https://github.com/Mstormer/FFWD/raw/main/Extras/FFWD%20Recording.alfredworkflow) and [yt-dlp](https://github.com/yt-dlp/yt-dlp).
+The easiest way to install it is FFWD › Settings › Add-ons, which also offers options to install the [Alfred recording workflow](https://github.com/Mstormer/FFWD/raw/main/Extras/FFWD%20Recording.alfredworkflow) and [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 
 This experimental fork of [Video Speed Controller for Firefox](https://github.com/codebicycle/videospeed) is based on 0.6.3.3. It adds player selection in Facebook, Instagram and Reddit feeds, including open shadow trees. Changing speed manually on those sites takes precedence over forcing the last speed.
 
