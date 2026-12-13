@@ -2,6 +2,14 @@
 
 Control HTML5 video speed in Firefox, Chrome and Safari. On macOS, choose **Open in FFWD** in the extension popup to send the current video to [FFWD](https://amplifyinteractions.com/ffwd/) ([GitHub](https://github.com/Mstormer/FFWD)), which pauses it in the browser and carries on from the same moment.
 
+## Install
+
+- **Chrome** (and Edge, Brave, Arc) – install from the Chrome Web Store (listing in review).
+- **Firefox** – download the signed `.xpi` from the [releases page](https://github.com/Mstormer/FFWD-Browser-Extension/releases/latest) and open it in Firefox.
+- **Safari** – install [FFWD](https://amplifyinteractions.com/ffwd/), open FFWD › Settings › Add-ons, then turn the extension on in Safari › Settings › Extensions.
+
+Open in FFWD also needs the FFWD Mac app. The speed keys work without it.
+
 The easiest way to install it is FFWD › Settings › Add-ons, which also installs the [Alfred recording workflow](https://github.com/Mstormer/FFWD/raw/main/Extras/FFWD%20Recording.alfredworkflow) and [yt-dlp](https://github.com/yt-dlp/yt-dlp). Signed Firefox and Safari builds are on the [releases page](https://github.com/Mstormer/FFWD-Browser-Extension/releases/latest).
 
 This experimental fork of [Video Speed Controller for Firefox](https://github.com/codebicycle/videospeed) is based on 0.6.3.3. It adds player selection in Facebook, Instagram and Reddit feeds, including open shadow trees. Changing speed manually on those sites takes precedence over forcing the last speed.
