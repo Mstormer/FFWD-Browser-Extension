@@ -5,8 +5,8 @@ Control HTML5 video speed in Firefox, Chrome and Safari. On macOS, choose **Open
 ## Install
 
 - **Chrome** (and Edge, Brave, Arc) – install from the Chrome Web Store (listing in review).
-- **Firefox** – install from Firefox Add-ons (listing in review), or through FFWD › Settings › Add-ons.
-- **Safari** – install [FFWD](https://amplifyinteractions.com/ffwd/), open FFWD › Settings › Add-ons, then turn the extension on in Safari › Settings › Extensions.
+- **Firefox** – install from Firefox Add-ons (listing in review), or get FFWD from the [FFWD releases page](https://github.com/Mstormer/FFWD/releases/latest) and use FFWD › Settings › Add-ons.
+- **Safari** – download FFWD from the [FFWD releases page](https://github.com/Mstormer/FFWD/releases/latest), open FFWD › Settings › Add-ons, then turn the extension on in Safari › Settings › Extensions.
 
 Open in FFWD also needs the FFWD Mac app. The speed keys work without it.
 
