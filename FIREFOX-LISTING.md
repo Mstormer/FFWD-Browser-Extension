@@ -91,3 +91,4 @@ Working notes for listing the FFWD extension publicly on AMO. Not committed. Not
 - 2026-12-12: add-on ID stays `vsc-feeds@ericlouw.local`; amplifyinteractionsllc was added as owner. 0.5.0 signed unlisted (bundled in FFWD 0.5.0 as `build/FFWD-Firefox.xpi`).
 - 2026-12-13: name, slug `ffwd`, summary, description and homepage saved. 0.5.1 (`build/FFWD-Firefox-0.5.1.zip`, version set by `FIREFOX_VERSION` in build.py) submitted, awaiting review.
 - Still to check: category, support link, privacy policy, screenshots on the product page.
+- 2026-12-13: 0.5.2 signed unlisted (`web-ext sign --channel=unlisted --source-dir build/Firefox`, keys from the Keychain) with the stylesheet address fix, saved as `build/FFWD-Firefox.xpi` for the app's Add-ons page. `FIREFOX_VERSION` in build.py is now 0.5.2; the listed 0.5.1 in review does not have the fix, and the next listed upload needs 0.5.3 or later.
