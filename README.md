@@ -1,4 +1,4 @@
-# FFWD Browser Extension
+# FFWD – Video Speed Control
 
 Control HTML5 video speed in Firefox, Chrome and Safari. On macOS, choose **Open in FFWD** in the extension popup to send the current video to [FFWD](https://amplifyinteractions.com/ffwd/) ([GitHub](https://github.com/Mstormer/FFWD)), which pauses it in the browser and carries on from the same moment.
 
@@ -22,9 +22,9 @@ Click **Open in FFWD** while a video is visible. The extension prefers a playing
 
 ## Controls and checks
 
-Press **Option+Shift+F** on macOS or **Alt+Shift+F** elsewhere to invoke Open in FFWD. The Mac helper is required for playback. Reassign it in Firefox under Add-ons → Gear → Manage Extension Shortcuts or in Chrome at `chrome://extensions/shortcuts`.
+Press **Option+F** on macOS or **Alt+F** elsewhere to invoke Open in FFWD. Without the FFWD app it opens the download page. The Mac helper is required for playback. Reassign it with **Change shortcut** in Settings, in Firefox under Add-ons → Gear → Manage Extension Shortcuts or in Chrome at `chrome://extensions/shortcuts`.
 
-Open **Settings & Shortcuts** to edit keys and increments. Defaults include S and D for slower and faster, R to reset, G for preferred speed, Z and X to seek and V for visibility.
+Open **Settings & Shortcuts** to edit keys and increments. Defaults are A and S for slower and faster, Z and X to skip 10 seconds, R to reset, D for preferred speed (press again to go back) and V for visibility. The extension is off on teams.microsoft.com by default.
 
 Run `node tests/shortcut.cjs`, `node tests/feeds.cjs` and `node tests/playing.cjs` for simulated regression checks. Live site testing is pending. This repository contains source only.
 
