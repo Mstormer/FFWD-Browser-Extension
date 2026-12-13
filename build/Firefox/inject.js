@@ -296,7 +296,8 @@ function defineVideoController() {
 
     var shadow = wrapper.attachShadow({ mode: "open" });
     const style=document.createElement("style");
-    style.textContent='@import "' + chrome.runtime.getURL("shadow.css") + '";';
+    // The version in the address makes a browser load the new stylesheet after an update, not a cached old one.
+    style.textContent='@import "' + chrome.runtime.getURL("shadow.css") + "?v=" + chrome.runtime.getManifest().version + '";';
     const panel=document.createElement("div");
     panel.id="controller";
     Object.assign(panel.style,{top,left,opacity:tc.settings.controllerOpacity});
