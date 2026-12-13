@@ -23,7 +23,7 @@ Done when the dashboard shows **Add new item** with no registration prompt.
 
 - **Remove the `"key"` field** from the store zip's `manifest.json`. The store rejects uploads that contain it, and gives the item its own ID.
 - **That means a new extension ID.** The pinned ID (from the `key`, used for unsigned installs) won't be the store ID. After the first upload, add the store ID to `allowed_origins` in FFWD's native messaging host manifest (`chrome-extension://<store-id>/`), or **Open in FFWD will fail** for store installs. Keep both IDs listed so hand-installed copies keep working.
-- Done by hand: `build/FFWD-Chrome-WebStore-0.5.0.zip` is `build/Chrome` with `key` removed. `build.py` does not make it, so rebuild it after any change.
+- `build.py` makes `build/FFWD-Chrome-WebStore-<version>.zip` (`build/Chrome` with `key` removed) on every run, so it is never behind the source.
 - Keep `ffwd-chrome-extension-key.pem` private. Never upload it or put it in the zip.
 
 ## 3. Checklist for the listing
