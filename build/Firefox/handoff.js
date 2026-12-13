@@ -17,7 +17,12 @@ async function openFFWD() {
         if (!reply?.ok) return "Could not open FFWD. Check that the Mac app is installed.";
         await pauseIn(tab.id,item.score);
         return item.direct?"Continuing in FFWD.":"Sent page to FFWD. Playback may require yt-dlp.";
-      } catch {
+      } catch (e) {
+        // FFWD isn't installed (no native host registered): open the download page instead.
+        if (/not found|no such native application|not registered/i.test(String(e?.message||e))) {
+          await (globalThis.browser || chrome).tabs.create({url:"https://amplifyinteractions.com/ffwd/"});
+          return "FFWD for Mac isn't installed. Opened the download page.";
+        }
         return "FFWD bridge unavailable. Check the Mac helper installation.";
       }
     } catch { return "Cannot inspect this tab. Check site access and try again."; }

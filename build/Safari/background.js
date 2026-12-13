@@ -3,7 +3,7 @@ chrome.commands.onCommand.addListener(async command => {
   const status = await openFFWD();
   const action = chrome.action || chrome.browserAction;
   action.setTitle({title: status});
-  action.setBadgeText({text: status.startsWith("Sent ") ? "OK" : "!"});
+  action.setBadgeText({text: /^(Sent |Continuing)/.test(status) ? "OK" : "!"});
   setTimeout(() => {
     action.setBadgeText({text: ""});
     action.setTitle({title: "FFWD"});

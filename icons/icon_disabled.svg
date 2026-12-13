@@ -3,11 +3,11 @@
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#6a6a6e"/><stop offset="1" stop-color="#3a3a3e"/>
     </linearGradient>
-    <linearGradient id="fg" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="fg" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#c8c8cc"/><stop offset="1" stop-color="#a8a8ac"/>
     </linearGradient>
   </defs>
-  <!-- Short, wide badge so it sits comfortably in a toolbar or menu bar -->
-  <rect x="4" y="26" width="120" height="76" rx="22" fill="url(#bg)"/>
-  <path d="M30 42 L64 64 L30 86 Z M64 42 L98 64 L64 86 Z" fill="url(#fg)"/>
+  <!-- Same rounded square and colours as the FFWD Mac app icon; arrows larger so it reads at toolbar size -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)"/>
+  <path d="M29 34 L67 64 L29 94 Z M67 34 L105 64 L67 94 Z" fill="url(#fg)"/>
 </svg>

@@ -32,7 +32,7 @@
 
 #controls { display: none; align-items: center; padding-left: 6px; }
 :host(:hover) #controls, #controller.dragging #controls { display: inline-flex; }
-:host(:hover) #controller, #controller.dragging { padding-right: 4px; }
+:host(:hover) #controller, #controller.dragging { padding-right: 4px; opacity: 1 !important; }
 
 button {
   all: unset;
