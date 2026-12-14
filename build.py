@@ -9,7 +9,10 @@ for browser in ['Firefox','Chrome','Safari']:
     dst=root/'build'/browser
     dst.mkdir(parents=True,exist_ok=True)
     m=json.loads((root/'manifest.json').read_text())
-    if browser=='Firefox': m['version']=FIREFOX_VERSION
+    if browser=='Firefox':
+        m['version']=FIREFOX_VERSION
+        # activeTab covers only the top page; players in cross-origin iframes need host access to be found.
+        m['permissions']+=['http://*/*','https://*/*','file:///*']
     if browser!='Firefox':
         m.pop('browser_specific_settings')
         m['background']={'service_worker':'worker.js'} if browser=='Chrome' else dict(scripts=['handoff.js','background.js'],persistent=False)

@@ -24,7 +24,10 @@
   "permissions": [
     "storage",
     "activeTab",
-    "nativeMessaging"
+    "nativeMessaging",
+    "http://*/*",
+    "https://*/*",
+    "file:///*"
   ],
   "options_ui": {
     "page": "options.html",
