@@ -32,7 +32,7 @@ Click **Open in FFWD** while a video is visible. The extension prefers a playing
 
 Press **Option+F** on macOS or **Alt+F** elsewhere to invoke Open in FFWD. Without the FFWD app it opens the download page. The Mac helper is required for playback. Reassign it with **Change shortcut** in Settings, in Firefox under Add-ons → Gear → Manage Extension Shortcuts or in Chrome at `chrome://extensions/shortcuts`.
 
-Open **Settings & Shortcuts** to edit keys and increments. Defaults are A and S for slower and faster, Z and X to skip 10 seconds, R to reset, D for preferred speed (press again to go back) and V for visibility. The extension is off on teams.microsoft.com by default.
+Open **Settings & Shortcuts** to edit keys and increments. Defaults are A and S for slower and faster, Z and X to skip 10 seconds, D to reset, R for preferred speed (press again to go back) and V for visibility. The extension is off on teams.microsoft.com by default.
 
 Run `node tests/shortcut.cjs`, `node tests/feeds.cjs` and `node tests/playing.cjs` for simulated regression checks. Live site testing is pending. This repository contains source only.
 

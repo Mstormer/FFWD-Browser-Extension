@@ -13,6 +13,7 @@ var tc = {
     startHidden: false, // default: false
     controllerOpacity: 0.4, // default: 0.4
     keyBindings: [],
+    rdMatchesApp: false, // D reset / R preferred, as in the FFWD app (see the swap below)
     blacklist: "teams.microsoft.com".replace(regStrip, ""),
     defaultLogLevel: 4,
     logLevel: 3
@@ -86,14 +87,14 @@ chrome.storage.sync.get(tc.settings, function (storage) {
     }); // default: X
     tc.settings.keyBindings.push({
       action: "reset",
-      key: Number(storage.resetKeyCode) || 82,
+      key: Number(storage.resetKeyCode) || 68,
       value: 1.0,
       force: false,
       predefined: true
-    }); // default: R
+    }); // default: D (as in the FFWD app)
     tc.settings.keyBindings.push({
       action: "fast",
-      key: Number(storage.fastKeyCode) || 68,
+      key: Number(storage.fastKeyCode) || 82,
       value: Number(storage.fastSpeed) || 2,
       force: false,
       predefined: true
@@ -122,6 +123,14 @@ chrome.storage.sync.get(tc.settings, function (storage) {
   tc.settings.startHidden = Boolean(storage.startHidden);
   tc.settings.controllerOpacity = Number(storage.controllerOpacity);
   tc.settings.blacklist = String(storage.blacklist);
+
+  // The FFWD app resets the speed with D and goes to the preferred speed with R; until 0.5.1 the extension had them the
+  // other way round. Swap them once, only where both are still the old defaults (keys the user chose stay).
+  if (!storage.rdMatchesApp) {
+    const r = tc.settings.keyBindings.find((x) => x.action == "reset"), f = tc.settings.keyBindings.find((x) => x.action == "fast");
+    if (r && f && r.key == 82 && f.key == 68) { r.key = 68; f.key = 82; chrome.storage.sync.set({ keyBindings: tc.settings.keyBindings }); }
+    chrome.storage.sync.set({ rdMatchesApp: true });
+  }
 
   // Apply saved shortcut and simple setting changes to open tabs right away.
   chrome.storage.onChanged.addListener((changes, area) => {

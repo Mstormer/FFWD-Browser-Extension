@@ -15,8 +15,8 @@ var tcDefaults = {
     { action: "faster", key: 83, value: 0.2, force: false, predefined: true }, // S
     { action: "rewind", key: 90, value: 10, force: false, predefined: true }, // Z
     { action: "advance", key: 88, value: 10, force: false, predefined: true }, // X
-    { action: "reset", key: 82, value: 1, force: false, predefined: true }, // R
-    { action: "fast", key: 68, value: 2, force: false, predefined: true } // D
+    { action: "reset", key: 68, value: 1, force: false, predefined: true }, // D, as in the FFWD app
+    { action: "fast", key: 82, value: 2, force: false, predefined: true } // R, as in the FFWD app
   ],
   blacklist: "teams.microsoft.com".replace(regStrip, "")
 };
