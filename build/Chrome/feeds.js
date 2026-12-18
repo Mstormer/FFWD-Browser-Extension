@@ -3,7 +3,8 @@ let feedRate;
 function setFeedRate(video, rate) {
   feedRate = video.playbackRate = rate;
   tc.settings.lastSpeed=rate;
-  if (tc.settings.rememberSpeed) chrome.storage.sync.set({lastSpeed:rate});
+  // Written a moment after the speed settles (see saveLastSpeed in inject.js), not on every change.
+  if (tc.settings.rememberSpeed) saveLastSpeed();
 }
 
 function startFeed() {
@@ -46,6 +47,7 @@ function startFeed() {
     if (current!==best) {
       if (current) {
         marks.set(current,current.vsc.mark);
+        if (current.vsc.stopFollowing) current.vsc.stopFollowing();
         delete current.vsc;
         overlay.remove();
       }
@@ -79,6 +81,7 @@ function startFeed() {
       tc.settings.keyBindings=changes.keyBindings.newValue;
   });
   window.addEventListener('keydown',e=>{
+    if(!e.isTrusted) return; // keys a page script makes up are not the user's
     if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||
        e.composedPath().some(x=>x.isContentEditable||x.matches?.('input,textarea,select,[role=textbox],[role=searchbox]'))) return;
     const item=tc.settings.keyBindings.find(b=>b.key===e.keyCode);

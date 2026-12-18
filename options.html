@@ -73,6 +73,36 @@
           <input class="customValue" type="text" placeholder="2" aria-label="Value" />
           <label class="override" title="Override website shortcuts"><input type="checkbox" class="customForce switch" aria-label="Override website shortcuts" /></label>
         </div>
+        <div class="row customs" id="theatre">
+          <select class="customDo"><option value="theatre">Theatre mode</option></select>
+          <input class="customKey" type="text" value="" placeholder="Press a key" aria-label="Key" />
+          <input class="customValue" type="text" placeholder="" aria-label="Value" disabled />
+          <label class="override" title="Override website shortcuts"><input type="checkbox" class="customForce switch" aria-label="Override website shortcuts" /></label>
+        </div>
+<div class="row customs" id="ambient">
+          <select class="customDo"><option value="ambient">Ambient mode</option></select>
+          <input class="customKey" type="text" value="" placeholder="Press a key" aria-label="Key" />
+          <input class="customValue" type="text" placeholder="" aria-label="Value" disabled />
+          <label class="override" title="Override website shortcuts"><input type="checkbox" class="customForce switch" aria-label="Override website shortcuts" /></label>
+        </div>
+        <div class="row customs" id="pip">
+          <select class="customDo"><option value="pip">Picture in picture</option></select>
+          <input class="customKey" type="text" value="" placeholder="Press a key" aria-label="Key" />
+          <input class="customValue" type="text" placeholder="" aria-label="Value" disabled />
+          <label class="override" title="Override website shortcuts"><input type="checkbox" class="customForce switch" aria-label="Override website shortcuts" /></label>
+        </div>
+        <div class="row customs" id="frameBack">
+          <select class="customDo"><option value="frameBack">Previous frame</option></select>
+          <input class="customKey" type="text" value="" placeholder="Press a key" aria-label="Key" />
+          <input class="customValue" type="text" placeholder="" aria-label="Value" disabled />
+          <label class="override" title="Override website shortcuts"><input type="checkbox" class="customForce switch" aria-label="Override website shortcuts" /></label>
+        </div>
+        <div class="row customs" id="frameForward">
+          <select class="customDo"><option value="frameForward">Next frame</option></select>
+          <input class="customKey" type="text" value="" placeholder="Press a key" aria-label="Key" />
+          <input class="customValue" type="text" placeholder="" aria-label="Value" disabled />
+          <label class="override" title="Override website shortcuts"><input type="checkbox" class="customForce switch" aria-label="Override website shortcuts" /></label>
+        </div>
           <button id="add" class="ghost">Add shortcut</button>
         </div>
       </section>
@@ -81,9 +111,26 @@
         <h2>General</h2>
         <label class="line" for="enabled"><span class="label">Enabled</span><input id="enabled" type="checkbox" class="switch" /></label>
         <label class="line" for="startHidden"><span class="label">Hide controller by default</span><input id="startHidden" type="checkbox" class="switch" /></label>
-        <label class="line" for="rememberSpeed"><span class="label">Remember playback speed</span><input id="rememberSpeed" type="checkbox" class="switch" /></label>
+        <label class="line" for="rememberSpeed"><span><span class="label">Remember playback speed</span><span class="hint">Kept for each site separately.</span></span><input id="rememberSpeed" type="checkbox" class="switch" /></label>
         <label class="line" for="forceLastSavedSpeed"><span><span class="label">Force last saved speed</span><span class="hint">For players that override the speed. Not applied on Facebook, Instagram and Reddit.</span></span><input id="forceLastSavedSpeed" type="checkbox" class="switch" /></label>
+        <label class="line" for="resumePlayback"><span><span class="label">Resume where I left off</span><span class="hint">Coming back to an unfinished video continues from where you stopped. Positions are kept in this browser only, without the page address.</span></span><input id="resumePlayback" type="checkbox" class="switch" /></label>
+        <label class="line" for="pipControls"><span><span class="label">Picture in picture with speed controls</span><span class="hint">Off: the browser's own floating video, with no bars; speed keys still work from the page. On: a floating player with the speed overlay inside that resizes with a pinch, but the browser gives it a title and address bar.</span></span><input id="pipControls" type="checkbox" class="switch" /></label>
+        <label class="line" for="swipeSeek"><span><span class="label">Swipe left or right to seek</span><span class="hint">With two fingers on a video.</span></span><input id="swipeSeek" type="checkbox" class="switch" /></label>
+        <label class="line" for="swipeVolume"><span><span class="label">Swipe up or down for volume</span><span class="hint">With two fingers on a video. The page does not scroll while the pointer is over it.</span></span><input id="swipeVolume" type="checkbox" class="switch" /></label>
+        <label class="line" for="swipeKeepScroll"><span><span class="label">Keep page scrolling over videos</span><span class="hint">An up or down swipe over a video then scrolls the page as usual. The volume swipe still works in full screen, in theatre and ambient mode, and on pages that do not scroll.</span></span><input id="swipeKeepScroll" type="checkbox" class="switch" /></label>
+        <label class="line" for="swipeReverse"><span><span class="label">Reverse swipe direction</span><span class="hint">For a trackpad or mouse with natural scrolling turned off.</span></span><input id="swipeReverse" type="checkbox" class="switch" /></label>
         <label class="line" for="audioBoolean"><span class="label">Work on audio</span><input id="audioBoolean" type="checkbox" class="switch" /></label>
+        <label class="line" for="dragStep"><span><span class="label">Drag step</span><span class="hint">Speed change for each step when you drag the speed left or right.</span></span><input id="dragStep" type="text" value="" class="short" /></label>
+        <label class="line" for="theatreOverride"><span><span class="label">Use FFWD theatre mode on YouTube</span><span class="hint">Off: YouTube's own theatre mode runs, and FFWD dims the page around it.</span></span><input id="theatreOverride" type="checkbox" class="switch" /></label>
+        <label class="line" for="ambientFps"><span><span class="label">Ambient mode frames per second</span><span class="hint">How often the glow follows the picture, from 1 to 60. Higher is smoother and uses more power.</span></span><input id="ambientFps" type="text" value="" class="short" /></label>
+        <div class="stack">
+          <span class="label">Overlay position</span>
+          <span class="hint">Drag the speed to where it should sit on videos, on every site. Dropping the overlay somewhere on a video sets it here too.</span>
+          <div id="overlayStage" class="stage" role="group" aria-label="A video player">
+            <span class="stage-play" aria-hidden="true"></span><span class="stage-bar" aria-hidden="true"></span>
+            <span id="overlayChip" class="stage-chip" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Overlay position; arrow keys move it">1×</span>
+          </div>
+        </div>
         <label class="line" for="controllerOpacity"><span class="label">Controller opacity</span><input id="controllerOpacity" type="text" value="" class="short" /></label>
         <div class="stack">
           <label class="label" for="blacklist">Sites where the extension is off</label>
@@ -97,6 +144,21 @@
         <button id="restore">Restore defaults</button>
         <span id="status" role="status"></span>
       </div>
+
+      <section class="card" id="stats">
+        <h2>Stats</h2>
+        <p class="hint">Time saved is what playing faster than 1× has spared you. Counted in this browser only; nothing is sent anywhere.</p>
+        <table class="stats">
+          <thead><tr><th></th><th>Watched</th><th>Saved</th></tr></thead>
+          <tbody>
+            <tr><th>Last week</th><td id="watched-week">–</td><td id="saved-week">–</td></tr>
+            <tr><th>Last month</th><td id="watched-month">–</td><td id="saved-month">–</td></tr>
+            <tr><th>Last year</th><td id="watched-year">–</td><td id="saved-year">–</td></tr>
+            <tr><th>All time</th><td id="watched-all">–</td><td id="saved-all">–</td></tr>
+          </tbody>
+        </table>
+        <p><button id="clearStats" class="ghost">Clear stats</button> <button id="clearRemembered" class="ghost">Forget sites and positions</button></p>
+      </section>
 
       <section class="card" id="faq">
         <h2>When the controller doesn’t appear</h2>
@@ -153,6 +215,9 @@ SOFTWARE.</pre>
         <option value="mark">Set marker</option>
         <option value="jump">Jump to marker</option>
         <option value="display">Show or hide controller</option>
+        <option value="pip">Picture in picture</option>
+        <option value="frameBack">Previous frame</option>
+        <option value="frameForward">Next frame</option>
       </select>
       <input class="customKey" type="text" placeholder="Press a key" aria-label="Key" />
       <input class="customValue" type="text" placeholder="0.10" aria-label="Value" />
