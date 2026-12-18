@@ -4,7 +4,7 @@ function setFeedRate(video, rate) {
   feedRate = video.playbackRate = rate;
   tc.settings.lastSpeed=rate;
   // Written a moment after the speed settles (see saveLastSpeed in inject.js), not on every change.
-  if (tc.settings.rememberSpeed) saveLastSpeed();
+  if (tc.settings.rememberSpeed) { saveLastSpeed(); saveSiteSpeed(rate); }
 }
 
 function startFeed() {
@@ -31,6 +31,10 @@ function startFeed() {
     discover(root);
   }
   watch(document);
+  // Two-finger swipes seek and change the volume here too (see onSwipe in inject.js). An up/down swipe is left to
+  // the page, which scrolls to the next reel or post.
+  ensureSwipeListener(document);
+  const fresh=new WeakMap(); // when each video got its current source
   function refresh() {
     let best, box, score=0;
     for (const root of roots) {
@@ -60,12 +64,15 @@ function startFeed() {
       overlay=c.div=c.initializeControls();
     }
     if (!current) return;
-    // Restore once on a fresh source. Never overwrite a live player change on a timer.
+    // The next reel goes on at the speed chosen in this page (or, with Remember playback speed on, the one kept for
+    // the site). The player puts a fresh source back to 1x as it starts it, so for its first seconds a 1x is put
+    // right again; after that, a change is left alone.
     if (current.currentSrc && sources.get(current)!==current.currentSrc) {
       sources.set(current,current.currentSrc);
-      if (tc.settings.rememberSpeed && feedRate && current.playbackRate===1)
-        current.playbackRate=feedRate;
+      fresh.set(current,performance.now());
     }
+    if (feedRate && current.playbackRate===1 && feedRate!==1 && performance.now()-(fresh.get(current)||0)<4000)
+      current.playbackRate=feedRate;
     const parent=document.fullscreenElement || document.body;
     if (overlay.parentNode!==parent) parent.append(overlay);
     overlay.style.left=Math.max(0,box.left)+'px';

@@ -130,17 +130,19 @@ chrome.storage.sync.get(tc.settings, function (storage) {
     }); // default: R (as in the FFWD app)
     tc.settings.version = "0.5.3";
 
+    // The values just read, not the defaults still in tc.settings: a choice saved before the first shortcut list
+    // (Remember playback speed, say) stays.
     chrome.storage.sync.set({
       keyBindings: tc.settings.keyBindings,
       version: tc.settings.version,
-      displayKeyCode: tc.settings.displayKeyCode,
-      rememberSpeed: tc.settings.rememberSpeed,
-      forceLastSavedSpeed: tc.settings.forceLastSavedSpeed,
-      audioBoolean: tc.settings.audioBoolean,
-      startHidden: tc.settings.startHidden,
-      enabled: tc.settings.enabled,
-      controllerOpacity: tc.settings.controllerOpacity,
-      blacklist: tc.settings.blacklist.replace(regStrip, "")
+      displayKeyCode: storage.displayKeyCode,
+      rememberSpeed: storage.rememberSpeed,
+      forceLastSavedSpeed: storage.forceLastSavedSpeed,
+      audioBoolean: storage.audioBoolean,
+      startHidden: storage.startHidden,
+      enabled: storage.enabled,
+      controllerOpacity: storage.controllerOpacity,
+      blacklist: String(storage.blacklist).replace(regStrip, "")
     });
   }
   tc.settings.lastSpeed = Number(storage.lastSpeed);
@@ -259,43 +261,15 @@ function defineVideoController() {
 
     this.video = target;
     this.parent = target.parentElement || parent;
-    let storedSpeed = tc.settings.speeds[target.currentSrc];
-    if (!tc.settings.rememberSpeed) {
-      if (!storedSpeed) {
-        log(
-          "Overwriting stored speed to 1.0 due to rememberSpeed being disabled",
-          5
-        );
-        storedSpeed = 1.0;
-      }
-    } else {
-      log("Recalling stored speed due to rememberSpeed being enabled", 5);
-      storedSpeed = tc.settings.lastSpeed;
-    }
-
+    const storedSpeed = wantedSpeed(target);
     log("Explicitly setting playbackRate to: " + storedSpeed, 5);
+    target.ffwdOwnRate = storedSpeed;
     target.playbackRate = storedSpeed;
 
     this.div = this.initializeControls();
 
     var mediaEventAction = function (event) {
-      let storedSpeed = tc.settings.speeds[event.target.currentSrc];
-      if (!tc.settings.rememberSpeed) {
-        if (!storedSpeed) {
-          log("Overwriting stored speed to 1.0 (rememberSpeed not enabled)", 4);
-          storedSpeed = 1.0;
-        }
-      } else {
-        log(
-          "Storing lastSpeed into tc.settings.speeds (rememberSpeed enabled)",
-          5
-        );
-        storedSpeed = tc.settings.lastSpeed;
-      }
-      // TODO: Check if explicitly setting the playback rate to 1.0 is
-      // necessary when rememberSpeed is disabled (this may accidentally
-      // override a website's intentional initial speed setting interfering
-      // with the site's default behavior)
+      const storedSpeed = wantedSpeed(event.target);
       log("Explicitly setting playbackRate to: " + storedSpeed, 4);
       setSpeed(event.target, storedSpeed);
     };
@@ -329,12 +303,16 @@ function defineVideoController() {
     });
     // currentSrc is no attribute: a video fed by <source> children added later, or by srcObject, only shows it
     // has something to play when it starts loading.
-    this.handleLoad = () => {
+    this.handleLoad = (e) => {
+      // A new source: for a moment, a speed the site or the browser sets is a reset, not the user's choice (see
+      // siteReset). The browser puts the speed back to 1x as it drops the old source, after "emptied".
+      if (e && (e.type === "loadstart" || e.type === "emptied")) target.ffwdLoadAt = performance.now();
       if ((target.currentSrc || target.srcObject || target.src) && this.div.classList.contains("vsc-nosource")) {
         this.div.classList.remove("vsc-nosource");
         placeOverlay(this.video, this.panel);
       }
     };
+    target.addEventListener("emptied", this.handleLoad);
     target.addEventListener("loadstart", this.handleLoad);
     target.addEventListener("loadedmetadata", this.handleLoad);
 
@@ -354,6 +332,7 @@ function defineVideoController() {
     this.video.removeEventListener("play", this.handlePlay);
     this.video.removeEventListener("seeked", this.handleSeek);
     if (this.handleLoad) {
+      this.video.removeEventListener("emptied", this.handleLoad);
       this.video.removeEventListener("loadstart", this.handleLoad);
       this.video.removeEventListener("loadedmetadata", this.handleLoad);
     }
@@ -618,6 +597,28 @@ function isBlacklisted() {
   });
 }
 
+// The speed the user chose in this page, by any means. A player that plays one video after another (YouTube Shorts,
+// the next video on a watch page) goes on at it, and with "Remember playback speed" on, at the one kept for the site.
+var pageSpeed = 0;
+function wantedSpeed(video) {
+  if (tc.settings.rememberSpeed) return tc.settings.lastSpeed;
+  return pageSpeed || tc.settings.speeds[video.currentSrc] || 1.0;
+}
+
+// Players such as YouTube put the speed back to 1x as they load the next video. A change this extension did not
+// make, in the first seconds of a new source, is that reset: the chosen speed goes back on, and the reset is not
+// saved as the user's speed. A change at any other time (the site's own speed menu) is the user's.
+function siteReset(video) {
+  const rate = Number(video.playbackRate.toFixed(2));
+  if (rate === video.ffwdOwnRate || !video.ffwdLoadAt || performance.now() - video.ffwdLoadAt > 3000) return false;
+  if (!tc.settings.rememberSpeed && !pageSpeed) return false;
+  const want = wantedSpeed(video);
+  if (!(want > 0) || Math.abs(want - rate) < 0.005) return false;
+  video.ffwdOwnRate = want;
+  video.playbackRate = want;
+  return true;
+}
+
 var coolDown = false;
 function refreshCoolDown() {
   log("Begin refreshCoolDown", 5);
@@ -668,9 +669,11 @@ function setupListener(doc) {
     // a video controller attached to it.  If we do, ignore it.
     if (!video.vsc)
       return;
+    if (siteReset(video)) return;
     var speedIndicator = video.vsc.speedIndicator;
     var src = video.currentSrc;
     var speed = Number(video.playbackRate.toFixed(2));
+    pageSpeed = speed;
 
     log("Playback rate changed to " + speed, 4);
 
@@ -973,8 +976,10 @@ function setSpeed(video, speed) {
       })
     );
   } else {
+    video.ffwdOwnRate = Number(speedvalue);
     video.playbackRate = Number(speedvalue);
   }
+  pageSpeed = Number(speedvalue);
   var speedIndicator = video.vsc.speedIndicator;
   speedIndicator.textContent = speedvalue;
   tc.settings.lastSpeed = speed;
@@ -1952,7 +1957,10 @@ function swipeVideo(e) {
 }
 
 function volumeSwipeAllowed(doc) {
-  if (!tc.settings.swipeKeepScroll || doc.fullscreenElement || theatre || remote) return true;
+  if (doc.fullscreenElement || theatre || remote) return true;
+  // In a feed of reels or posts, up/down is how the next one comes: the page keeps it.
+  if (feedSite) return false;
+  if (!tc.settings.swipeKeepScroll) return true;
   const win = doc.defaultView, root = doc.scrollingElement || doc.documentElement;
   return win === win.top && root.scrollHeight <= win.innerHeight + 1;
 }
