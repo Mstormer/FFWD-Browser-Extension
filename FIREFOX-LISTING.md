@@ -64,7 +64,8 @@ Working notes for listing the FFWD extension publicly on AMO. Not committed. Not
 >
 > The FFWD extension, by Amplify Interactions LLC, collects no personal data and sends nothing to us or to any third party.
 >
-> • Settings you choose are saved in your browser's extension storage.
+> • Settings you choose are saved in your browser's extension storage (and follow you through Firefox Sync if you use it).
+> • Daily totals of time watched and time saved, and, when those settings are on, the speed last used on each site (kept by the site's name, such as youtube.com) and where you stopped in a video (kept as a code made from the video's address, not the address itself) are kept in this browser only. They never leave your computer, nothing is kept from private windows, and Settings can clear them.
 > • When you choose Open in FFWD, the address of the page or video and its playback time go straight to the FFWD app on your own Mac through the browser's native messaging. They don't leave your computer.
 > • The extension has no analytics, ads or tracking, and loads no remote code.
 >
@@ -84,7 +85,7 @@ Working notes for listing the FFWD extension publicly on AMO. Not committed. Not
 >
 > Native messaging (nativeMessaging permission): when the user clicks "Open in FFWD" in the popup or presses Alt+F, the background script (handoff.js) runs playing.js in the active tab (activeTab) to find the playing video and its time, then sends one message {url, time} to the native host "com.amplifyinteractions.ffwd". That host is a short Python script installed by the FFWD macOS app (source: native/host.py in the repository). It checks the URL is http/https without credentials, then runs `/usr/bin/open -b com.amplifyinteractions.ffwd` with that URL to open it in the FFWD app, and replies {ok: true/false}. Nothing is sent over the network by the extension.
 >
-> Testing without the Mac app: open any page with an HTML5 video (e.g. a YouTube video), press S to speed up, A to slow down, R to reset, and watch the speed overlay. Settings are under the add-on's Options. Clicking "Open in FFWD" without the app installed opens https://amplifyinteractions.com/ffwd/ in a new tab and shows "FFWD for Mac isn't installed. Opened the download page." To test the hand-off itself you need macOS with the FFWD app (free download at the link above).
+> Testing without the Mac app: open any page with an HTML5 video (e.g. a YouTube video), press S to speed up, A to slow down, D to reset, and watch the speed overlay. Settings are under the add-on's Options. Clicking "Open in FFWD" without the app installed opens https://amplifyinteractions.com/ffwd/ in a new tab and shows "FFWD for Mac isn't installed. Opened the download page." To test the hand-off itself you need macOS with the FFWD app (free download at the link above).
 
 ## 6. Status
 
@@ -95,3 +96,4 @@ Working notes for listing the FFWD extension publicly on AMO. Not committed. Not
 - 2026-12-13: 0.5.2 adds host access (http, https, file) so Open in FFWD can find players inside cross-origin iframes; activeTab alone reaches only the top page. Reviewer note: "Host permissions let the user-triggered Open in FFWD action read the playing video's address and time inside embedded players from other sites; the content script already runs on all sites."
 - 2026-12-13: 0.5.0–0.5.2 turned out to be unlisted. 0.5.3 (same code as 0.5.2) submitted **listed** via `web-ext sign --channel=listed` with MIT licence, category and support link; awaiting Mozilla review. Signed 0.5.2 saved as `build/signed/FFWD-Firefox-0.5.2.xpi`.
 - 2026-12-14: 0.5.4 signed unlisted (the code of 0.5.3, with host access) and saved as `build/FFWD-Firefox.xpi` for FFWD 0.5.2, since the listed 0.5.3 was still unreviewed. `FIREFOX_VERSION` in build.py is now 0.5.4; the next listed upload needs 0.5.5 or later.
+- 2026-12-18: the redesigned overlay (two rows, drag the speed, time left, Option-click swap), frame steps, remembered speed and resume, stats, theatre and ambient modes, swipe gestures and picture in picture. 0.5.7 signed unlisted as `build/FFWD-Firefox.xpi` for the FFWD app; 0.5.8, the same code, submitted listed. Its privacy policy needs the new storage paragraph above.

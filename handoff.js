@@ -1,6 +1,7 @@
-async function openFFWD() {
+async function openFFWD(fromTab) {
     try {
-      const [tab]=await (globalThis.browser || chrome).tabs.query({active:true,currentWindow:true});
+      // The tab that asked (a double-click on its overlay), or else the one in front (the keyboard shortcut).
+      const [tab]=fromTab ? [fromTab] : await (globalThis.browser || chrome).tabs.query({active:true,currentWindow:true});
       const rows=chrome.scripting
         ? (await chrome.scripting.executeScript({target:{tabId:tab.id,allFrames:true},files:["playing.js"]})).map(x=>x.result)
         : await browser.tabs.executeScript(tab.id,{file:"playing.js",allFrames:true});

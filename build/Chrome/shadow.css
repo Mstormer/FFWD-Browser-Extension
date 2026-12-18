@@ -1,38 +1,75 @@
 * { box-sizing: border-box; }
 
+/* Idle: only the speed. Hover or drag: close on the right of the speed, buttons on a second row. */
 #controller {
   position: absolute;
   top: 0;
   left: 0;
   display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  height: 32px;
-  padding: 0 12px;
+  flex-direction: column;
+  padding: 5px 8px;
   margin: 10px 10px 10px 15px;
-  border-radius: 16px;
+  border-radius: 10px;
   background: rgba(15, 15, 16, 0.86);
   color: #ededed;
-  font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font: 600 15px/20px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  cursor: default;
+  cursor: move;
   z-index: 9999999;
-  transition: opacity 0.15s ease;
+  transition: opacity 0.15s ease, padding 0.2s ease;
 }
+:host(:hover) #controller, #controller.dragging, #controller.scrubbing { padding: 4px; opacity: 1 !important; }
+
+#top { display: flex; align-items: center; justify-content: space-between; }
+
+/* The parts that appear on hover grow open (width, height and opacity) instead of popping in. */
+.ffwdMark, .hideButton, #controls, .left {
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 0.2s ease, max-height 0.2s ease, margin 0.2s ease, opacity 0.2s ease;
+}
+@media (prefers-reduced-motion: reduce) { #controller, .ffwdMark, .hideButton, #controls, .left { transition: none; } }
 
 .draggable {
   color: #ff7a5c;
-  cursor: grab;
+  cursor: ew-resize;
+  border-radius: 4px;
   user-select: none;
   -webkit-user-select: none;
 }
-.draggable::after { content: "\00D7"; }
-.draggable:active, #controller.dragging { cursor: grabbing; }
+.draggable:hover, #controller.scrubbing .draggable { background: rgba(255, 122, 92, 0.15); }
+.draggable .long { display: none; }
+:host(:hover) .draggable .long, #controller.scrubbing .draggable .long { display: inline; }
+:host(:hover) .draggable .short, #controller.scrubbing .draggable .short { display: none; }
 
-#controls { display: none; align-items: center; padding-left: 6px; }
-:host(:hover) #controls, #controller.dragging #controls { display: inline-flex; }
-:host(:hover) #controller, #controller.dragging { padding-right: 4px; opacity: 1 !important; }
+/* Time left at the current speed: a small line under the buttons, on hover only. */
+.left { display: block; max-width: 0; max-height: 0; align-self: center; text-align: center; color: #a8a8a8; font-weight: 500; font-size: 11px; line-height: 14px; }
+:host(:hover) #controller:not(.notime) .left, #controller.dragging:not(.notime) .left, #controller.scrubbing:not(.notime) .left { max-width: 110px; max-height: 14px; margin-top: 2px; opacity: 1; }
+
+/* Option-click on the speed swaps it with the time left: the time left takes the speed's place and the speed the
+   small line. While the speed is dragged it shows in its own place again. With no time left (a live stream), as usual. */
+.draggable .tl, .left .sp { display: none; }
+#controller.swapped:not(.notime):not(.scrubbing) .draggable .short,
+#controller.swapped:not(.notime):not(.scrubbing) .draggable .long,
+#controller.swapped:not(.notime):not(.scrubbing) .left .tl { display: none !important; }
+#controller.swapped:not(.notime):not(.scrubbing) .draggable .tl,
+#controller.swapped:not(.notime):not(.scrubbing) .left .sp { display: inline; }
+
+#controller.noleft .left { max-width: 0 !important; max-height: 0 !important; margin-top: 0 !important; opacity: 0 !important; }
+
+/* The FFWD mark: left of the speed on hover; double-click opens the video in FFWD. */
+.ffwdMark { display: inline-flex; flex: none; max-width: 0; height: 18px; border-radius: 5px; cursor: pointer; }
+.ffwdMark svg { width: 18px; height: 18px; flex: none; display: block; }
+.ffwdMark rect { fill: #2a2440; }
+.ffwdMark path { fill: #ff7a5c; }
+.ffwdMark:hover rect { fill: #3d3560; }
+:host(:hover) .ffwdMark, #controller.dragging .ffwdMark, #controller.scrubbing .ffwdMark { max-width: 18px; margin-right: 8px; opacity: 1; }
+
+#controls { display: flex; justify-content: center; max-width: 0; max-height: 0; }
+:host(:hover) #controls, #controller.dragging #controls, #controller.scrubbing #controls { max-width: 100px; max-height: 22px; margin-top: 2px; opacity: 1; }
+.hideButton { max-width: 0; }
+:host(:hover) .hideButton, #controller.dragging .hideButton, #controller.scrubbing .hideButton { max-width: 18px; margin-left: 8px; opacity: 1; }
 
 button {
   all: unset;
@@ -45,15 +82,16 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
   color: #ededed;
   cursor: pointer;
 }
+.hideButton { width: 18px; height: 18px; color: #9a9a9a; }
 button svg {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.75;
@@ -61,6 +99,10 @@ button svg {
   stroke-linejoin: round;
   pointer-events: none;
 }
-button:hover { background: rgba(255, 255, 255, 0.14); }
+.hideButton svg { width: 11px; height: 11px; stroke-width: 2; }
+button:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
 button:active { background: rgba(255, 255, 255, 0.22); }
 button:focus-visible { outline: 2px solid #ff7a5c; outline-offset: 1px; }
+
+/* While the overlay is being moved (from anywhere, buttons included) the pointer shows it. */
+#controller.dragging, #controller.dragging button, #controller.dragging .ffwdMark, #controller.dragging .draggable { cursor: move; }

@@ -3,6 +3,8 @@ document.addEventListener("DOMContentLoaded", function () {
     window.open(chrome.runtime.getURL("options.html"));
   });
 
+  document.querySelector("#version").textContent = "v" + chrome.runtime.getManifest().version;
+
   document.querySelector("#about").addEventListener("click", function () {
     window.open("https://amplifyinteractions.com/ffwd/");
   });
