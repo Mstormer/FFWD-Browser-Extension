@@ -5,10 +5,23 @@ root=Path(__file__).resolve().parent
 CHROME_KEY='MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2o9FekOyIbrFjezZuhEpKrvgcGTqFgbn6NDrj4I/QC6tB+xScH961XDNEP4OWvZftt9Hu12Wa5hKlt6FKL0kRW3/rbX/D1h2vJZHE3WXvlqH5BKkOjYilRPUGMaeASYATB7/AhwFyfmuBuRWADR51iLTkppMo26yGTi/nwF9dkURnf6oIZh1j5s88dmh5vWQdcyR64pIS68oEu0S/FyhltzK2yzBOoAPd7Pnj19PZtAxs+E9byO7jSg/L0BkUasXF4IkPczKNQ0dham+mBSez3O8UqStriTkheM8Sgapy4C9VcJwNYMDfiva5PedltBViSRIItliaE/OwA4rmMvYMwIDAQAB'
 # AMO never takes a version number twice; 0.5.0 was signed unlisted, so the listed Firefox build is ahead.
 FIREFOX_VERSION='0.5.9'
+CONTENT_HEAD='''(function () {
+function ffwdChallengeFrame(loc) {
+  return /(^|\\.)challenges\\.cloudflare\\.com$/.test(loc.hostname) || loc.pathname.indexOf("/cdn-cgi/challenge-platform/") === 0;
+}
+try {
+  if (ffwdChallengeFrame(location)) return;
+  // about:blank and srcdoc frames inherit their parent's origin, so the parent can be read.
+  if (/^(about|blob|data):/.test(location.protocol) && window.parent !== window && ffwdChallengeFrame(window.parent.location)) return;
+} catch (e) {}
+if (window.__ffwdContentLoaded) return;
+window.__ffwdContentLoaded = true;
+'''
 for browser in ['Firefox','Chrome','Safari']:
     dst=root/'build'/browser
     dst.mkdir(parents=True,exist_ok=True)
     m=json.loads((root/'manifest.json').read_text())
+    for cs in m['content_scripts']: cs['js']=['content.js']
     if browser=='Firefox':
         m['version']=FIREFOX_VERSION
         # activeTab covers only the top page; players in cross-origin iframes need host access to be found.
@@ -23,7 +36,12 @@ for browser in ['Firefox','Chrome','Safari']:
         m['web_accessible_resources']=[dict(resources=m['web_accessible_resources'],matches=['<all_urls>'])]
         if browser=='Chrome': m['key']=CHROME_KEY
     with zipfile.ZipFile(dst.with_suffix('.zip'),'w',zipfile.ZIP_DEFLATED) as z:
-        for file in ['handoff.js','background.js','worker.js','inject.js','feeds.js','playing.js','pause.js','inject.css','shadow.css','options.html','options.css','options.js','popup.html','popup.js','popup.css','LICENSE']+[str(p.relative_to(root)) for p in (root/'icons').glob('*.png')]:
+        # feeds.js and inject.js ship as one content.js, wrapped in a function so that a second run in the same
+        # frame (Safari can inject twice) never redeclares their top-level names, and so that they stay out of
+        # Cloudflare's challenge frames (Turnstile), which the manifest also excludes.
+        (dst/'content.js').write_text(CONTENT_HEAD+(root/'feeds.js').read_text()+'\n'+(root/'inject.js').read_text()+'\n})();\n')
+        z.write(dst/'content.js','content.js')
+        for file in ['handoff.js','background.js','worker.js','playing.js','pause.js','inject.css','shadow.css','options.html','options.css','options.js','popup.html','popup.js','popup.css','LICENSE']+[str(p.relative_to(root)) for p in (root/'icons').glob('*.png')]:
             (dst/file).parent.mkdir(exist_ok=True,parents=True)
             shutil.copyfile(root/file,dst/file)
             z.write(dst/file,file)
