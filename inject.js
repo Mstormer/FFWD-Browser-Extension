@@ -356,6 +356,11 @@ function defineVideoController() {
 
     var wrapper = document.createElement("div");
     wrapper.classList.add("vsc-controller");
+    // The overlay is drawn by the panel inside, out of the page's flow: the wrapper itself takes no room. Pages that
+    // size every div in their player (Prime Video makes each one the player's full height) would otherwise have it
+    // push the video below the player, where it shows as black.
+    wrapper.style.setProperty("height", "0", "important");
+    wrapper.style.setProperty("min-height", "0", "important");
 
     if (!this.video.src && !this.video.currentSrc) {
       wrapper.classList.add("vsc-nosource");
