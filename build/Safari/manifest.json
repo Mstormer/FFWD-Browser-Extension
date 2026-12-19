@@ -1,7 +1,7 @@
 {
   "name": "FFWD \u2013 Video Speed Control",
   "short_name": "FFWD",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "manifest_version": 3,
   "description": "Adjust video speed and open the current video in FFWD for macOS.",
   "homepage_url": "https://github.com/Mstormer/FFWD-Browser-Extension",
