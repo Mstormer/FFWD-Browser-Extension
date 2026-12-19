@@ -79,9 +79,9 @@ Working notes for listing the FFWD extension publicly on AMO. Not committed. Not
 
 ## 5. Notes to reviewer
 
-> No account or login needed. The code is plain, hand-written JavaScript with no build step; the package is the source (also at https://github.com/Mstormer/FFWD-Browser-Extension).
+> No account or login needed. The code is plain, hand-written JavaScript, not minified; the only build step (build.py) joins feeds.js and inject.js into content.js, so the package is the source (also at https://github.com/Mstormer/FFWD-Browser-Extension).
 >
-> What it does: a content script (inject.js, feeds.js) adds speed controls to HTML5 videos on any page; that is why it matches all http/https/file pages. Google Meet and Hangouts are excluded.
+> What it does: a content script (content.js: feeds.js and inject.js from the repository, joined by build.py and wrapped in one function so it can safely run twice) adds speed controls to HTML5 videos on any page; that is why it matches all http/https/file pages. Google Meet and Hangouts are excluded.
 >
 > Native messaging (nativeMessaging permission): when the user clicks "Open in FFWD" in the popup or presses Alt+F, the background script (handoff.js) runs playing.js in the active tab (activeTab) to find the playing video and its time, then sends one message {url, time} to the native host "com.amplifyinteractions.ffwd". That host is a short Python script installed by the FFWD macOS app (source: native/host.py in the repository). It checks the URL is http/https without credentials, then runs `/usr/bin/open -b com.amplifyinteractions.ffwd` with that URL to open it in the FFWD app, and replies {ok: true/false}. Nothing is sent over the network by the extension.
 >
@@ -99,3 +99,4 @@ Working notes for listing the FFWD extension publicly on AMO. Not committed. Not
 - 2026-12-18: the redesigned overlay (two rows, drag the speed, time left, Option-click swap), frame steps, remembered speed and resume, stats, theatre and ambient modes, swipe gestures and picture in picture. 0.5.7 signed unlisted as `build/FFWD-Firefox.xpi` for the FFWD app; 0.5.8, the same code, submitted listed. Its privacy policy needs the new storage paragraph above.
 - 2026-12-18: 0.5.9 signed unlisted as `build/FFWD-Firefox.xpi` for FFWD 0.5.9: the speed carries to the next Short or reel, and swipes seek reels. Not submitted listed; the next listed upload needs 0.5.10 or later.
 - 2026-12-18: 0.5.10 signed unlisted with the Prime Video fix (the overlay no longer takes room in the player, which had pushed the picture off-screen) but before the Turnstile fix; superseded by 0.5.11, which has both. Next upload needs 0.5.12 or later.
+- 2026-12-19: Chrome, Safari and Firefox all set to 0.5.12 so the numbers match. Firefox 0.5.12 submitted **listed** (release notes: reel speed and swipes, Prime Video black picture, Cloudflare checks, first-run settings); the Chrome Web Store zip is `build/FFWD-Chrome-WebStore-0.5.12.zip`. Next upload needs 0.5.13 or later.
