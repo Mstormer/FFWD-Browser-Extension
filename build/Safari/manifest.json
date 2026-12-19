@@ -32,14 +32,15 @@
       "exclude_matches": [
         "https://plus.google.com/hangouts/*",
         "https://hangouts.google.com/*",
-        "https://meet.google.com/*"
+        "https://meet.google.com/*",
+        "https://challenges.cloudflare.com/*",
+        "*://*/cdn-cgi/challenge-platform/*"
       ],
       "css": [
         "inject.css"
       ],
       "js": [
-        "feeds.js",
-        "inject.js"
+        "content.js"
       ]
     }
   ],
