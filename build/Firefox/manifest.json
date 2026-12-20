@@ -1,7 +1,7 @@
 {
   "name": "FFWD \u2013 Video Speed Control",
   "short_name": "FFWD",
-  "version": "0.5.12",
+  "version": "0.5.14",
   "manifest_version": 2,
   "description": "Adjust video speed and open the current video in FFWD for macOS.",
   "homepage_url": "https://github.com/Mstormer/FFWD-Browser-Extension",
@@ -42,6 +42,26 @@
     "default_popup": "popup.html"
   },
   "content_scripts": [
+    {
+      "all_frames": true,
+      "matches": [
+        "http://*/*",
+        "https://*/*",
+        "file:///*"
+      ],
+      "match_about_blank": true,
+      "exclude_matches": [
+        "https://plus.google.com/hangouts/*",
+        "https://hangouts.google.com/*",
+        "https://meet.google.com/*",
+        "https://challenges.cloudflare.com/*",
+        "*://*/cdn-cgi/challenge-platform/*"
+      ],
+      "js": [
+        "key-gate.js"
+      ],
+      "run_at": "document_start"
+    },
     {
       "all_frames": true,
       "matches": [
