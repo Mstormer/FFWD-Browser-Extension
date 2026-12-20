@@ -87,15 +87,17 @@ function startFeed() {
     if (area==='sync' && changes.keyBindings?.newValue)
       tc.settings.keyBindings=changes.keyBindings.newValue;
   });
-  window.addEventListener('keydown',e=>{
+  for(const type of ['keydown','keypress','keyup']) onKeys(window,type,holdBackKey); // see holdKey
+  window.addEventListener('blur',()=>heldKeys.clear());
+  onKeys(window,'keydown',e=>{
     if(!e.isTrusted) return; // keys a page script makes up are not the user's
     if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||
        e.composedPath().some(x=>x.isContentEditable||x.matches?.('input,textarea,select,[role=textbox],[role=searchbox]'))) return;
     const item=tc.settings.keyBindings.find(b=>b.key===e.keyCode);
     if(!item || !refresh()) return;
-    if(String(item.force)==='true') {e.preventDefault(); e.stopImmediatePropagation();}
+    if(String(item.force)==='true') holdKey(e);
     runAction(item.action,item.value);
-  },true);
+  });
   refresh();
   let ticks=0;
   setInterval(()=>{

@@ -230,6 +230,61 @@ function keyOf(e) {
   return { keyCode, alt };
 }
 
+// A key FFWD overrides is kept from the page for the whole press, not just its keydown: sites act on the keyup or
+// keypress instead (Prime Video's player opened its Subtitles menu on an overridden S; Reddit saves the post on S).
+const heldKeys = new Set();
+function holdKey(event) {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  event.ffwdHeld = true; // for key-gate.js
+  heldKeys.add(event.code || event.keyCode);
+  relayHeldKey(event);
+}
+// Holding a key back stops the other copies of this script listening on the same page too: those in same-origin frames
+// listen on the top page, after this one. Each copy runs in a world of its own, so the key is left on the page, where
+// they all can read it, and they are told it is there (heardHeldKey).
+let relayedStamp = null;
+function relayHeldKey(event) {
+  const win = event.view;
+  if (!win) return;
+  const { keyCode, alt } = keyOf(event);
+  relayedStamp = keyStampOf(event);
+  try {
+    win.document.documentElement.setAttribute("data-ffwd-held", JSON.stringify({ stamp: relayedStamp, keyCode, code: event.code, alt, shift: event.shiftKey }));
+    win.dispatchEvent(new Event("ffwd-held-key"));
+  } catch (e) {}
+}
+// A key another copy held back on a page this copy listens on as well (the top page, from a same-origin frame). That
+// copy has already looked at modifiers and text fields; this one acts on its own videos, as the keydown would have.
+function heardHeldKey(win) {
+  let k;
+  try { k = JSON.parse(win.document.documentElement.getAttribute("data-ffwd-held")); } catch (e) { return; }
+  if (!k || k.stamp === relayedStamp || !tc.mediaElements.length) return;
+  const item = bindingFor({ keyCode: k.keyCode, code: k.code, shiftKey: k.shift, getModifierState: (m) => m === "Alt" && k.alt });
+  if (!item) return;
+  keyStamp = k.stamp;
+  try { runAction(item.action, item.value); } finally { keyStamp = null; }
+}
+// Listened for ahead of FFWD's own keydown listener (see onKeys).
+function holdBackKey(event) {
+  const key = event.code || event.keyCode;
+  if (!heldKeys.has(key)) return;
+  // A new press: what follows is decided afresh (its keyup, if it was missed, as when the key went up in a frame).
+  if (event.type === "keydown") { if (!event.repeat) heldKeys.delete(key); return; }
+  if (event.type === "keyup") heldKeys.delete(key);
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  event.ffwdHeld = true;
+}
+// A key listener on a window, in the capture phase. In this frame's own window it goes through key-gate.js, whose
+// listeners were put on before the page's scripts ran and so come before theirs. Without the gate (a frame's script
+// listening on the top page, or content.js put into a tab that was open before FFWD was installed) it is put on
+// directly, after any the page put on while it loaded.
+function onKeys(win, type, fn) {
+  if (win === window && typeof window.ffwdKeyGate === "function") window.ffwdKeyGate(type, fn);
+  else win.addEventListener(type, fn, true);
+}
+
 // The shortcut a keydown stands for, or null. Option with a key that has no Option shortcut is no shortcut at all,
 // and Shift+, and Shift+. are < and >, which sites use for other things (speed, on YouTube).
 function bindingFor(e) {
@@ -801,7 +856,13 @@ function initializeNow(document) {
   } catch (e) {}
 
   docs.forEach(function (doc) {
-    doc.addEventListener(
+    // Ahead of the page's own key listeners (see onKeys).
+    const win = doc.defaultView || window;
+    for (const type of ["keydown", "keypress", "keyup"]) onKeys(win, type, holdBackKey);
+    win.addEventListener("blur", () => heldKeys.clear()); // a key let go in another window sends no keyup here
+    if (doc !== document) win.addEventListener("ffwd-held-key", () => heardHeldKey(win));
+    onKeys(
+      win,
       "keydown",
       function (event) {
         // Only a key the user pressed: a page could fake one to reach players in other sites' frames.
@@ -854,14 +915,12 @@ function initializeNow(document) {
           // With the YouTube override on, FFWD's theatre mode replaces the site's, so the site must not see the key.
           if (item.force === "true" || (item.action === "theatre" && tc.settings.theatreOverride)) {
             // disable websites key bindings
-            event.preventDefault();
-            event.stopPropagation();
+            holdKey(event);
           }
         }
 
         return false;
-      },
-      true
+      }
     );
   });
 
