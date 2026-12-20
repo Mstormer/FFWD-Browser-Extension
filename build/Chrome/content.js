@@ -405,6 +405,17 @@ function onKeys(win, type, fn) {
   else win.addEventListener(type, fn, true);
 }
 
+// Netflix ends playback (error F7375, its tamper check) when anything but its own player moves the video's position,
+// so there FFWD leaves seeking alone: rewind, advance, marker jump, frame steps, sideways swipes and resuming. Those
+// keys then reach Netflix, whose own player seeks with the arrow keys. The picture-in-picture window FFWD opens
+// from Netflix (an about:blank page, with a copy of this script in it in Firefox) is marked so that copy holds back too.
+const onNetflix = /(^|\.)netflix\.com$/.test(siteHost());
+function seekOff() {
+  const root = document.documentElement;
+  return onNetflix || !!(root && root.hasAttribute("data-ffwd-no-seek"));
+}
+const SEEK_ACTIONS = /^(rewind|advance|jump|frameBack|frameForward)$/;
+
 // The shortcut a keydown stands for, or null. Option with a key that has no Option shortcut is no shortcut at all,
 // and Shift+, and Shift+. are < and >, which sites use for other things (speed, on YouTube).
 function bindingFor(e) {
@@ -413,6 +424,7 @@ function bindingFor(e) {
   if (alt && !list.some((item) => item.alt && item.key === keyCode)) return null;
   const item = list.find((item) => item.key === keyCode && !!item.alt === alt);
   if (!item || (e.shiftKey && /^frame/.test(item.action))) return null;
+  if (seekOff() && SEEK_ACTIONS.test(item.action)) return null;
   return item;
 }
 
@@ -580,6 +592,7 @@ function defineVideoController() {
       button.type = "button";
       button.dataset.action = action;
       button.className = cls;
+      if (seekOff() && cls === "rw") button.style.display = "none"; // no seeking on Netflix (see seekOff)
       button.title = labels[action];
       button.setAttribute("aria-label", labels[action]);
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -725,6 +738,21 @@ function defineVideoController() {
           // insert before parent to bypass overlay
           this.parent.parentElement.insertBefore(fragment, this.parent);
           break;
+        case onNetflix: {
+          // Netflix's player lays its controls and a full-size click layer over the video's box, and the video's own
+          // container takes no pointer events, so an overlay in there could not be hovered, clicked or dragged. It
+          // goes on top of the whole player instead, below the back arrow, and takes pointer events itself.
+          const player = this.video.closest(".watch-video--player-view, .watch-video, [data-uia='watch-video']");
+          if (!player) { this.parent.insertBefore(fragment, this.parent.firstChild); break; }
+          wrapper.style.setProperty("position", "absolute", "important");
+          wrapper.style.setProperty("top", "70px", "important");
+          wrapper.style.setProperty("left", "0", "important");
+          wrapper.style.setProperty("z-index", "2147483647", "important");
+          wrapper.style.setProperty("pointer-events", "auto", "important");
+          panel.style.top = panel.style.left = "0px";
+          player.appendChild(fragment);
+          break;
+        }
         case location.hostname == "www.facebook.com":
           // this is a monstrosity but new FB design does not have *any*
           // semantic handles for us to traverse the tree, and deep nesting
@@ -1174,6 +1202,7 @@ function setSpeed(video, speed) {
 function runAction(action, value, e) {
   log("runAction Begin", 5);
 
+  if (seekOff() && SEEK_ACTIONS.test(action)) return;
   if (action === "theatre") return toggleTheatre(false);
   if (action === "ambient") return toggleTheatre(true);
   if (action === "pip") return togglePip();
@@ -1947,6 +1976,7 @@ async function openPip(video) {
   saved.parent.insertBefore(hold, video);
   const pd = pw.document;
   pd.documentElement.setAttribute("data-ffwd-pip", "");
+  if (seekOff()) pd.documentElement.setAttribute("data-ffwd-no-seek", "");
   pd.title = doc.title;
   // Whether the browser has started this script inside the window too (Firefox does): it then has its own overlay
   // and shortcuts. Chrome and Edge do not, and the page's overlay is lent to the window instead (see lend below).
@@ -2010,7 +2040,8 @@ async function openPip(video) {
   let closedPlaying = null;
   const closeWindow = () => { closedPlaying = !video.paused; pw.close(); };
   back.addEventListener("click", closeWindow);
-  seek.addEventListener("input", () => { if (isFinite(video.duration)) video.currentTime = (seek.value / 1000) * video.duration; });
+  if (seekOff()) seek.disabled = true;
+  seek.addEventListener("input", () => { if (!seekOff() && isFinite(video.duration)) video.currentTime = (seek.value / 1000) * video.duration; });
   // Taken off again when the video goes back to the page, where the site's own player handles clicks.
   const clickToggle = () => togglePlay();
   video.addEventListener("click", clickToggle);
@@ -2177,7 +2208,7 @@ function onSwipe(e) {
     const video = swipeVideo(e);
     if (video) {
       const axis = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? "x" : "y";
-      if (axis === "x" ? tc.settings.swipeSeek && isFinite(video.duration) && video.duration > 0 : tc.settings.swipeVolume && volumeSwipeAllowed(video.ownerDocument)) { swipe.axis = axis; swipe.video = video; }
+      if (axis === "x" ? tc.settings.swipeSeek && !seekOff() && isFinite(video.duration) && video.duration > 0 : tc.settings.swipeVolume && volumeSwipeAllowed(video.ownerDocument)) { swipe.axis = axis; swipe.video = video; }
     }
     swipe.pass = !swipe.video; // not ours: the page scrolls as usual until the fingers stop
   }
@@ -2520,7 +2551,7 @@ function resumeCheck(v) {
   const key = resumeKey(v);
   if (!key || v.ffwdResumeKey === key) return;
   v.ffwdResumeKey = key;
-  if (!tc.settings.resumePlayback) return;
+  if (!tc.settings.resumePlayback || seekOff()) return;
   chrome.storage.local.get({ resume: {} }, (local) => {
     const e = (local.resume || {})[key];
     // Only when the site has not already put the video somewhere itself.
