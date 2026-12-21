@@ -264,6 +264,7 @@ function heardHeldKey(win) {
   if (!item) return;
   keyStamp = k.stamp;
   try { runAction(item.action, item.value); } finally { keyStamp = null; }
+  markActed(k.stamp);
 }
 // Listened for ahead of FFWD's own keydown listener (see onKeys).
 function holdBackKey(event) {
@@ -654,8 +655,40 @@ function defineVideoController() {
       log("Overlay placed in the video's parent: " + e, 3);
       if (wrapper.parentNode === fragment) this.parent.insertBefore(wrapper, this.parent.firstChild);
     }
+    liftAboveYoutubeControls(this.video, wrapper, panel, document);
     return wrapper;
   };
+}
+
+// YouTube's newer embedded player draws its controls in a layer of their own over the whole frame, outside the
+// player, and marks the player ytp-autohide for good: an overlay inside the player sat under that layer, hidden and
+// not clickable. Once that layer is there (it can come after the video), the overlay goes above it, pinned to the
+// frame, and its home is the video's top left corner, below the video's title. Settings' place, or a place the user
+// dragged it to, is then measured from there again (see placeOverlay).
+function liftAboveYoutubeControls(video, wrapper, panel, doc) {
+  if (!/(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname) || !/^\/embed\//.test(location.pathname)) return;
+  const win = doc.defaultView;
+  const home = () => {
+    if (!wrapper.isConnected || panel.ffwdUserMoved || panel.classList.contains("dragging") || panel.classList.contains("scrubbing")) return;
+    const r = video.getBoundingClientRect();
+    panel.style.left = Math.max(0, Math.round(r.left)) + "px";
+    panel.style.top = Math.max(0, Math.round(r.top)) + 50 + "px";
+    panel.ffwdHome = null;
+    placeOverlay(video, panel);
+  };
+  const lift = () => {
+    if (!wrapper.isConnected || !doc.getElementById("player-control-overlay") || !doc.body) return false;
+    for (const [k, v] of [["position", "fixed"], ["top", "0"], ["left", "0"], ["z-index", "2147483647"], ["pointer-events", "auto"]])
+      wrapper.style.setProperty(k, v, "important");
+    doc.body.appendChild(wrapper);
+    home();
+    win.addEventListener("resize", home);
+    return true;
+  };
+  if (lift()) return;
+  const watch = new win.MutationObserver(() => { if (lift()) watch.disconnect(); });
+  watch.observe(doc, { childList: true, subtree: true });
+  setTimeout(() => watch.disconnect(), 30000);
 }
 
 const matchOperatorsRe = /[|\\{}()[\]^$+*?.]/g;
@@ -932,6 +965,13 @@ function initializeNow(document) {
             const it = bindingFor(event);
             if (it && (it.action === "ambient" || it.action === "theatre")) askFrames(it.action === "ambient", keyStampOf(event));
             if (it && it.action === "pip") { const stamp = keyStampOf(event); setTimeout(() => { if (document.documentElement.getAttribute("data-ffwd-key") !== stamp) tellFrames({ pip: true }); }, 0); }
+            // Any other shortcut goes to a player in an embedded frame from another site (a YouTube embed that
+            // started from a click on the page, so the keys are still the page's), unless a copy of this script in
+            // a frame of the same site has acted on it already.
+            else if (it && it.action !== "ambient" && it.action !== "theatre") {
+              const stamp = keyStampOf(event), root = document.documentElement;
+              setTimeout(() => { if (root.getAttribute("data-ffwd-acted") !== stamp && root.getAttribute("data-ffwd-key") !== stamp) tellFrames({ key: { action: it.action, value: it.value } }); }, 0);
+            }
           }
           return false;
         }
@@ -939,7 +979,7 @@ function initializeNow(document) {
         const item = bindingFor(event);
         if (item) {
           keyStamp = keyStampOf(event);
-          try { runAction(item.action, item.value); } finally { keyStamp = null; }
+          try { runAction(item.action, item.value); } finally { markActed(keyStamp); keyStamp = null; }
           // With the YouTube override on, FFWD's theatre mode replaces the site's, so the site must not see the key.
           if (item.force === "true" || (item.action === "theatre" && tc.settings.theatreOverride)) {
             // disable websites key bindings
@@ -2138,6 +2178,13 @@ function keyStampOf(event) { return event.timeStamp + ":" + event.keyCode; }
 function topRoot() {
   try { return window.top.document.documentElement; } catch (e) { return document.documentElement; }
 }
+// That a copy of this script has acted on this key press, for the top page (see the keydown listener).
+// Only a copy with a video worth the name says so (one at least 200 px wide, or audio): a small or hidden video in a
+// same-site widget must not keep the key from the player in a frame from another site.
+function markActed(stamp) {
+  if (!tc.mediaElements.some((v) => v.localName === "audio" || v.getBoundingClientRect().width >= 200)) return;
+  try { topRoot().setAttribute("data-ffwd-acted", stamp); } catch (e) {}
+}
 function claimKey() {
   if (!keyStamp) return true;
   const root = topRoot();
@@ -2293,10 +2340,22 @@ window.addEventListener("message", (e) => {
   }
 });
 
+var lastRelayedKey = 0; // when this frame last acted on a key from the top page (see below)
 chrome.runtime.onMessage.addListener((message) => {
   const m = message && message.ffwdAmbient;
   if (!m) return;
-  if (m.pip) {
+  if (m.key) {
+    // A shortcut pressed in the top page, which has no video. Every frame hears it; one acts if its video is the one
+    // being watched: playing with sound, at least 200 px wide (muted adverts that play by themselves do not count),
+    // or the frame acted on a key in the last 15 s (so frame steps and speed changes still reach a video the user
+    // just paused).
+    if (window === window.top || !tc.settings.enabled || typeof m.key.action !== "string") return;
+    const watched = tc.mediaElements.some((v) => !v.paused && !v.muted && v.volume > 0 && v.getBoundingClientRect().width >= 200);
+    const recent = Date.now() - lastRelayedKey < 15000 && tc.mediaElements.some((v) => v.currentTime > 0 && v.getBoundingClientRect().width >= 200);
+    if (!watched && !recent) return;
+    lastRelayedKey = Date.now();
+    runAction(m.key.action, Number(m.key.value));
+  } else if (m.pip) {
     // P in a top page with no video of its own: the frame with the player answers.
     if (window !== window.top && tc.settings.enabled && tc.mediaElements.length) togglePip(true);
   } else if (m.hello) {
