@@ -4,7 +4,7 @@ root=Path(__file__).resolve().parent
 # Public key that pins the Chrome extension ID to icfbghdedlfaeogfbjflhgoibpfninje (native/Install.command registers that ID).
 CHROME_KEY='MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2o9FekOyIbrFjezZuhEpKrvgcGTqFgbn6NDrj4I/QC6tB+xScH961XDNEP4OWvZftt9Hu12Wa5hKlt6FKL0kRW3/rbX/D1h2vJZHE3WXvlqH5BKkOjYilRPUGMaeASYATB7/AhwFyfmuBuRWADR51iLTkppMo26yGTi/nwF9dkURnf6oIZh1j5s88dmh5vWQdcyR64pIS68oEu0S/FyhltzK2yzBOoAPd7Pnj19PZtAxs+E9byO7jSg/L0BkUasXF4IkPczKNQ0dham+mBSez3O8UqStriTkheM8Sgapy4C9VcJwNYMDfiva5PedltBViSRIItliaE/OwA4rmMvYMwIDAQAB'
 # AMO never takes a version number twice; 0.5.0 was signed unlisted, so the listed Firefox build is ahead.
-FIREFOX_VERSION='0.6.0'
+FIREFOX_VERSION='0.6.3'
 # Both content scripts stay out of Cloudflare's challenge frames (Turnstile), which the manifest also excludes: about:blank
 # and srcdoc frames inside one are not matched by the manifest's patterns.
 SKIP_CHALLENGE='''function ffwdChallengeFrame(loc) {

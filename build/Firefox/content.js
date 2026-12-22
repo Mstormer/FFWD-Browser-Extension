@@ -18,6 +18,17 @@ function setFeedRate(video, rate) {
   if (tc.settings.rememberSpeed) { saveLastSpeed(); saveSiteSpeed(rate); }
 }
 
+// The overlay's holder is pinned to the page here, not inside the player, so it has to be put on the video's corner
+// before the overlay is measured against the video, or its place would be reckoned from where the video was. Not while
+// the overlay is lent to the floating window.
+function pinFeedOverlay(video) {
+  const holder=video.vsc && video.vsc.div;
+  if (!feedSite || !holder || holder.parentNode!==(document.fullscreenElement || document.body)) return;
+  const r=video.getBoundingClientRect();
+  holder.style.left=Math.max(0,r.left)+'px';
+  holder.style.top=Math.max(0,r.top)+'px';
+}
+
 function startFeed() {
   defineVideoController();
   if (tc.settings.rememberSpeed) feedRate = tc.settings.lastSpeed;
@@ -47,7 +58,7 @@ function startFeed() {
   ensureSwipeListener(document);
   const fresh=new WeakMap(); // when each video got its current source
   function refresh() {
-    let best, box, score=0;
+    let best, score=0;
     for (const root of roots) {
       if (root.host && !root.host.isConnected) { roots.delete(root); continue; }
       for (const v of root.querySelectorAll('video')) {
@@ -56,7 +67,7 @@ function startFeed() {
         const h=Math.min(innerHeight,r.bottom)-Math.max(0,r.top);
         if (w<=0 || h<=0 || !v.checkVisibility({opacityProperty:true,visibilityProperty:true})) continue;
         const s=document.fullscreenElement===v ? Infinity : w*h*(v.paused||v.ended?1:10);
-        if (s>score) { best=v; box=r; score=s; }
+        if (s>score) { best=v; score=s; }
       }
     }
     if (current!==best) {
@@ -86,8 +97,10 @@ function startFeed() {
       current.playbackRate=feedRate;
     const parent=document.fullscreenElement || document.body;
     if (overlay.parentNode!==parent) parent.append(overlay);
-    overlay.style.left=Math.max(0,box.left)+'px';
-    overlay.style.top=Math.max(0,box.top)+'px';
+    pinFeedOverlay(current);
+    // A place chosen in Settings or by dragging is reckoned again as the page scrolls (not under the pointer, where
+    // the open overlay would shift).
+    if ((tc.settings.overlayX || tc.settings.overlayY) && !overlay.matches(':hover')) placeOverlay(current,current.vsc.panel);
 
     const indicator=current.vsc.speedIndicator;
     const label=current.playbackRate.toFixed(2);
@@ -789,7 +802,6 @@ function defineVideoController() {
     try {
       switch (true) {
         case location.hostname == "www.amazon.com":
-        case location.hostname == "www.reddit.com":
         case /hbogo\./.test(location.hostname):
           // insert before parent to bypass overlay
           this.parent.parentElement.insertBefore(fragment, this.parent);
@@ -1451,7 +1463,7 @@ function startMove(video, panel) {
 // The place the overlay was dropped, as Settings › Overlay position holds it (0 to 1 across and down the video), so
 // every video on every site, and Firefox on the user's other computers through Sync, puts it there too.
 function rememberOverlayPlace(video, panel) {
-  const v = video.getBoundingClientRect(), p = panel.getBoundingClientRect();
+  const v = overlayBox(video), p = panel.getBoundingClientRect();
   if (v.width < 120 || v.height < 60 || !p.width) return;
   // The reverse of placeOverlay's reckoning, so the overlay does not jump when it is placed from the saved value.
   const across = (p.left - v.left - 15) / Math.max(1, v.width - p.width - 25);
@@ -1534,6 +1546,17 @@ function handleHoldDrag(video, panel, e) {
   win.addEventListener("blur", stop);
 }
 
+// The box the overlay's place is reckoned in: the video, or in a feed, where the overlay stays in the window as posts
+// scroll past, the part of it that shows.
+function overlayBox(video) {
+  const r = video.getBoundingClientRect();
+  if (!feedSite) return r;
+  pinFeedOverlay(video);
+  const win = video.ownerDocument.defaultView;
+  const left = Math.max(0, r.left), top = Math.max(0, r.top), right = Math.min(win.innerWidth, r.right), bottom = Math.min(win.innerHeight, r.bottom);
+  return { left, top, right, bottom, width: right - left, height: bottom - top };
+}
+
 // The overlay's place on the video, as chosen in Settings, until the user drags it somewhere on this page.
 // The panel's own margins (10 px above and below, 15 px left, 10 px right) keep it off the edges.
 function placeOverlay(video, panel) {
@@ -1544,7 +1567,7 @@ function placeOverlay(video, panel) {
     if (panel.ffwdHome) { panel.style.left = panel.ffwdHome[0]; panel.style.top = panel.ffwdHome[1]; panel.ffwdHome = null; }
     return;
   }
-  const v = video.getBoundingClientRect(), p = panel.getBoundingClientRect();
+  const v = overlayBox(video), p = panel.getBoundingClientRect();
   if (v.width < 120 || v.height < 60 || !p.width) return;
   // Not before the panel's own styles have loaded: until then it sits in the page's flow and cannot be moved.
   if (video.ownerDocument.defaultView.getComputedStyle(panel).position !== "absolute") {
@@ -1585,7 +1608,7 @@ function followOverlay(video, panel) {
 
 // Nudge the overlay back inside the video's box after it has been moved.
 function keepInVideo(video, panel) {
-  const v = video.getBoundingClientRect(), p = panel.getBoundingClientRect();
+  const v = overlayBox(video), p = panel.getBoundingClientRect();
   if (v.width < p.width || v.height < p.height) return;
   const dx = p.left < v.left ? v.left - p.left : p.right > v.right ? Math.max(v.left - p.left, v.right - p.right) : 0;
   const dy = p.top < v.top ? v.top - p.top : p.bottom > v.bottom ? Math.max(v.top - p.top, v.bottom - p.bottom) : 0;
@@ -1707,6 +1730,11 @@ function toggleTheatre(ambient) {
   else { stopTheatre(true); startTheatre(video, ambient); }
 }
 
+// Whether two boxes overlap or lie within gap pixels of each other.
+function nearBox(a, b, gap) {
+  return a.left < b.right + gap && a.right > b.left - gap && a.top < b.bottom + gap && a.bottom > b.top - gap;
+}
+
 // The area left undimmed: the video plus FFWD's overlay, and on YouTube the whole player (its controls, and the
 // overlay, can sit outside the letterboxed video element).
 function theatreBox(video) {
@@ -1720,8 +1748,10 @@ function theatreBox(video) {
   const rects = [video.getBoundingClientRect()];
   const player = video.closest("#movie_player, .html5-video-player");
   if (player) rects.push(player.getBoundingClientRect());
+  // The overlay, where it sits on the player or at its edge. Anywhere else (a page that moved it, or a feed scrolled
+  // since it was last put in place) it must not stretch the lit area over the page.
   const panel = video.vsc && video.vsc.panel;
-  if (panel) { const p = panel.getBoundingClientRect(); if (p.width && p.height) rects.push(p); }
+  if (panel) { const p = panel.getBoundingClientRect(); if (p.width && p.height && rects.some((r) => nearBox(p, r, 24))) rects.push(p); }
   const left = Math.min(...rects.map((x) => x.left)), top = Math.min(...rects.map((x) => x.top));
   const right = Math.max(...rects.map((x) => x.right)), bottom = Math.max(...rects.map((x) => x.bottom));
   // The largest corner radius among the video and its nearest few containers (players often round a wrapper).
@@ -1887,6 +1917,7 @@ function startTheatre(video, ambient) {
     if (!theatre) return;
     if (ambient && t - rescan > 2000) { rescan = t; clearBackdrops(video, backdrops); }
     if (!video.isConnected) return stopTheatre();
+    pinFeedOverlay(video); // with the video in every frame, so the lit area doesn't stretch as the page scrolls
     const r = theatreBox(video), W = win.innerWidth, H = win.innerHeight;
     // Everything but the video's own box: the even-odd rule cuts the video out of the dim layer.
     // Rounded like the player, so its corners don't show dark wedges of the dim layer.

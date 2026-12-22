@@ -21,22 +21,29 @@ Working notes for listing the FFWD extension publicly on AMO. Not committed. Not
 > Control video speed on any site with keyboard shortcuts, and open the video you're watching in FFWD, the fast video player for macOS, right where you left off. No servers, no analytics.
 
 **Description:**
-> FFWD brings video speed control to every website, and hands videos off to FFWD for macOS.
+> Speed up, slow down and skip through any video on the web from the keyboard, and hand it off to FFWD for macOS when you want the full player.
 >
-> Speed control
-> • Speed up (S), slow down (A), rewind (Z), skip ahead (X), reset (R) and jump to your preferred speed (D) on any HTML5 video.
-> • A small on-video speed display you can hide (V).
-> • Optionally remember your last speed.
-> • Set your own shortcuts and steps in Settings.
+> Speed and skipping
+> • A and S slow down and speed up, D resets to 1×, R jumps to your preferred speed (press again to go back).
+> • Z and X skip back and forward 10 seconds; comma and period step one frame.
+> • Works on any HTML5 video, including YouTube and its embedded player, Netflix, and the videos in Facebook, Instagram and Reddit feeds.
+>
+> The overlay
+> • A small overlay shows the speed and the time left at that speed. Drag the speed to change it, double-click for 1×, or drag the overlay where you like.
+> • T for theatre mode, ` for an ambient glow, Option+P for picture in picture, and trackpad swipes to seek and adjust volume.
+>
+> Remembers for you
+> • Your speed on each site, and where you stopped in each video.
+> • How much time you have watched, and how much you saved by watching faster.
 >
 > Open in FFWD
-> • Send the video you're watching to the FFWD app with one click or a shortcut (Alt+F by default).
-> • The browser video pauses and FFWD picks up at the same moment.
-> • Picks the right video when a page has several, including feeds.
+> • Press Option+F, or click the toolbar button, to open the video in FFWD for macOS at the same moment and speed. The browser video pauses.
+> • Without the app, it opens the download page: https://amplifyinteractions.com/ffwd/
 >
-> Open in FFWD needs the FFWD app for macOS, from https://amplifyinteractions.com/ffwd/. Speed control works without it.
+> Make it yours
+> • Change every key and step in Settings, let a key override the site's own shortcut, and switch FFWD off on chosen sites.
 >
-> Privacy: FFWD has no servers and no analytics. Your settings stay in your browser, and the video's address, title, time and playback speed go only to the FFWD app on your Mac.
+> Privacy: FFWD has no servers and no analytics. Settings sync through your own Firefox account; your stats, speeds and positions stay in this browser; and the video's address, title, time and playback speed go only to the FFWD app on your Mac.
 >
 > Based on Video Speed Controller (MIT licence). Made by Amplify Interactions LLC.
 
@@ -106,3 +113,5 @@ Working notes for listing the FFWD extension publicly on AMO. Not committed. Not
 - 2026-12-20: Chrome, Safari and Firefox all set to 0.5.16 to ship with FFWD app 0.5.16 (same code as 0.5.15). Firefox 0.5.16 signed **listed** and saved as `build/FFWD-Firefox.xpi`. The Chrome Web Store zip is `build/FFWD-Chrome-WebStore-0.5.16.zip`. Next upload needs 0.5.17 or later.
 - 2026-12-21: Chrome, Safari and Firefox all set to 0.5.17. Firefox 0.5.17 was not signed: Mozilla answered "Unauthorized" once, and no 0.5.17 exists there (planned release notes: the overlay shows, can be hovered and takes shortcuts on YouTube's newer embedded player, such as on anthropic.com; shortcuts pressed on a page reach a video playing in a frame from another site). The Chrome Web Store zip is `build/FFWD-Chrome-WebStore-0.5.17.zip`.
 - 2026-12-21: Chrome, Safari and Firefox all set to 0.6.0 to ship with FFWD app 0.6.0: rewind and advance work on Netflix through its own 10-second controls, and Open in FFWD also sends the title and playback speed. Firefox 0.6.0 signed **listed** and saved as `build/FFWD-Firefox.xpi`; the same code was signed unlisted as 0.5.99 first, for the owner's Netflix test. The privacy policy on AMO and the live privacy page need the title and speed added. Next upload needs 0.6.1 or later. The Chrome Web Store zip is `build/FFWD-Chrome-WebStore-0.6.0.zip`.
+- 2026-12-21: description on AMO replaced (first change since 2026-12-13) with the Chrome Web Store text, saying Firefox account where that says Chrome account. AMO's Privacy Policy field, empty until now, filled with the text in section 3.
+- 2026-12-22: Chrome, Safari and Firefox all set to 0.6.3, the next number free for the app too (it is at 0.6.2 with the 0.6.0 extensions inside). In feeds (Reddit, Facebook, Instagram) an overlay that had been moved from its default place could drift off the video, and theatre and ambient mode then lit the page as far as the overlay. Not signed or submitted yet. The Chrome Web Store zip is `build/FFWD-Chrome-WebStore-0.6.3.zip`.

@@ -7,6 +7,17 @@ function setFeedRate(video, rate) {
   if (tc.settings.rememberSpeed) { saveLastSpeed(); saveSiteSpeed(rate); }
 }
 
+// The overlay's holder is pinned to the page here, not inside the player, so it has to be put on the video's corner
+// before the overlay is measured against the video, or its place would be reckoned from where the video was. Not while
+// the overlay is lent to the floating window.
+function pinFeedOverlay(video) {
+  const holder=video.vsc && video.vsc.div;
+  if (!feedSite || !holder || holder.parentNode!==(document.fullscreenElement || document.body)) return;
+  const r=video.getBoundingClientRect();
+  holder.style.left=Math.max(0,r.left)+'px';
+  holder.style.top=Math.max(0,r.top)+'px';
+}
+
 function startFeed() {
   defineVideoController();
   if (tc.settings.rememberSpeed) feedRate = tc.settings.lastSpeed;
@@ -36,7 +47,7 @@ function startFeed() {
   ensureSwipeListener(document);
   const fresh=new WeakMap(); // when each video got its current source
   function refresh() {
-    let best, box, score=0;
+    let best, score=0;
     for (const root of roots) {
       if (root.host && !root.host.isConnected) { roots.delete(root); continue; }
       for (const v of root.querySelectorAll('video')) {
@@ -45,7 +56,7 @@ function startFeed() {
         const h=Math.min(innerHeight,r.bottom)-Math.max(0,r.top);
         if (w<=0 || h<=0 || !v.checkVisibility({opacityProperty:true,visibilityProperty:true})) continue;
         const s=document.fullscreenElement===v ? Infinity : w*h*(v.paused||v.ended?1:10);
-        if (s>score) { best=v; box=r; score=s; }
+        if (s>score) { best=v; score=s; }
       }
     }
     if (current!==best) {
@@ -75,8 +86,10 @@ function startFeed() {
       current.playbackRate=feedRate;
     const parent=document.fullscreenElement || document.body;
     if (overlay.parentNode!==parent) parent.append(overlay);
-    overlay.style.left=Math.max(0,box.left)+'px';
-    overlay.style.top=Math.max(0,box.top)+'px';
+    pinFeedOverlay(current);
+    // A place chosen in Settings or by dragging is reckoned again as the page scrolls (not under the pointer, where
+    // the open overlay would shift).
+    if ((tc.settings.overlayX || tc.settings.overlayY) && !overlay.matches(':hover')) placeOverlay(current,current.vsc.panel);
 
     const indicator=current.vsc.speedIndicator;
     const label=current.playbackRate.toFixed(2);
