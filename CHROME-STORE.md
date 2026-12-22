@@ -56,24 +56,31 @@ A new publisher can have at most 2 items at first. Review usually takes up to a 
 > Control video speed on any site, and open the video you're watching in FFWD, the fast video player for macOS, right where you left off.
 
 **Detailed description:**
-> FFWD brings video speed control to every website, and hands videos off to FFWD for macOS.
+> Speed up, slow down and skip through any video on the web from the keyboard, and hand it off to FFWD for macOS when you want the full player.
 >
-> Speed control
-> • Speed up, slow down, rewind and skip ahead with keyboard shortcuts on any HTML5 video.
-> • A small on-video speed display you can hide.
-> • Optionally remember your last speed.
-> • Set your own shortcuts and steps in Settings.
+> Speed and skipping
+> • A and S slow down and speed up, D resets to 1×, R jumps to your preferred speed (press again to go back).
+> • Z and X skip back and forward 10 seconds; comma and period step one frame.
+> • Works on any HTML5 video, including YouTube and its embedded player, Netflix, and the videos in Facebook, Instagram and Reddit feeds.
+>
+> The overlay
+> • A small overlay shows the speed and the time left at that speed. Drag the speed to change it, double-click for 1×, or drag the overlay where you like.
+> • T for theatre mode, ` for an ambient glow, Option+P for picture in picture, and trackpad swipes to seek or adjust volume.
+>
+> Remembers for you
+> • Your speed on each site, and where you stopped in each video.
+> • How much time you have watched, and how much you saved by watching faster.
 >
 > Open in FFWD
-> • Send the video you're watching to the FFWD app with one click or a shortcut (Option+F by default).
-> • The browser video pauses and FFWD picks up at the same moment.
-> • Picks the right video when a page has several, including feeds.
+> • Press Option+F, or click the toolbar button, to open the video in FFWD for macOS at the same moment and speed. The browser video pauses.
+> • Without the app, it opens the download page: https://amplifyinteractions.com/ffwd/
 >
-> Open in FFWD needs the FFWD app for macOS, from https://amplifyinteractions.com/ffwd/. Speed control works without it.
+> Make it yours
+> • Change every key and step in Settings, let a key override the site's own shortcut, and switch FFWD off on chosen sites.
 >
-> Privacy: FFWD has no servers and no analytics. Your settings sync through your own Chrome account, and the video's address, title, time and playback speed go only to the FFWD app on your Mac.
+> Privacy: FFWD has no servers and no analytics. Settings sync through your own Chrome account; your stats, speeds and positions stay in this browser; and the video's address, title, time and playback speed go only to the FFWD app on your Mac.
 >
-> Made by Amplify Interactions LLC.
+> Based on Video Speed Controller (MIT licence). Made by Amplify Interactions LLC.
 
 ## 5. Privacy tab
 
