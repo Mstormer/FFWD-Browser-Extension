@@ -287,8 +287,8 @@ function onKeys(win, type, fn) {
 }
 
 // Netflix ends playback (error F7375, its tamper check) when anything but its own player moves the video's position,
-// so there FFWD leaves seeking alone: rewind, advance, marker jump, frame steps, sideways swipes and resuming. Those
-// keys then reach Netflix, whose own player seeks with the arrow keys. The picture-in-picture window FFWD opens
+// so there FFWD never sets it: marker jump, frame steps, sideways swipes and resuming are off (their keys reach
+// Netflix), and rewind and advance work Netflix's own controls (see netflixSkip). The picture-in-picture window FFWD opens
 // from Netflix (an about:blank page, with a copy of this script in it in Firefox) is marked so that copy holds back too.
 const onNetflix = /(^|\.)netflix\.com$/.test(siteHost());
 function seekOff() {
@@ -296,6 +296,56 @@ function seekOff() {
   return onNetflix || !!(root && root.hasAttribute("data-ffwd-no-seek"));
 }
 const SEEK_ACTIONS = /^(rewind|advance|jump|frameBack|frameForward)$/;
+const NETFLIX_PLAYER = ".watch-video--player-view, .watch-video, [data-uia='watch-video']";
+
+// Whether rewind and advance can go through Netflix's own controls: on its watch page, not on the previews elsewhere.
+function netflixSkips(action) {
+  return onNetflix && /^(rewind|advance)$/.test(action) && /^\/watch\//.test(location.pathname);
+}
+
+// Netflix's player skips 10 seconds at a time, so the step set in FFWD is rounded to tens (at least one). Skips run one
+// after another, each once the player has finished the last; a held key queues no more than three presses' worth.
+var netflixLeft = 0, netflixBusy = false, netflixKey = false;
+async function netflixSkip(v, seconds) {
+  const n = Math.sign(seconds) * Math.max(1, Math.round(Math.abs(seconds) / 10));
+  if (!n) return;
+  if (netflixLeft * n < 0) netflixLeft = 0; // the other way: what was still to come is dropped
+  const most = Math.abs(n) * 3;
+  netflixLeft = Math.max(-most, Math.min(most, netflixLeft + n));
+  if (netflixBusy) return;
+  netflixBusy = true;
+  try {
+    const path = location.pathname;
+    while (netflixLeft && v.isConnected && !v.ended && location.pathname === path) {
+      const forward = netflixLeft > 0, from = v.currentTime;
+      netflixLeft -= Math.sign(netflixLeft);
+      if (!netflixPress(v, forward)) break;
+      for (let i = 0; i < 50; i++) {
+        await new Promise((r) => setTimeout(r, 50));
+        if (!v.seeking && (forward ? v.currentTime > from + 5 : v.currentTime < from - 2 || v.currentTime < 1)) break;
+      }
+    }
+  } finally { netflixLeft = 0; netflixBusy = false; }
+}
+
+// One press of Netflix's back or forward 10 seconds button or, while its controls are hidden, of the arrow key that
+// does the same. False when the button is there but off.
+function netflixPress(v, forward) {
+  const button = document.querySelector(forward ? '[data-uia="control-forward10"]' : '[data-uia="control-back10"]');
+  if (button) {
+    if (button.closest(':disabled, [aria-disabled="true"], [inert]')) return false;
+    if (button.getBoundingClientRect().width) { button.click(); return true; }
+  }
+  // In the floating window the video is away from Netflix's player, which still listens in its page.
+  const target = v.ownerDocument === document ? v : document.querySelector(NETFLIX_PLAYER) || document.body;
+  const key = forward ? "ArrowRight" : "ArrowLeft", keyCode = forward ? 39 : 37;
+  netflixKey = true; // not a shortcut of FFWD's own (see bindingFor)
+  try {
+    for (const type of ["keydown", "keyup"])
+      target.dispatchEvent(new KeyboardEvent(type, { key, code: key, keyCode, which: keyCode, bubbles: true, cancelable: true, composed: true }));
+  } finally { netflixKey = false; }
+  return true;
+}
 
 // The shortcut a keydown stands for, or null. Option with a key that has no Option shortcut is no shortcut at all,
 // and Shift+, and Shift+. are < and >, which sites use for other things (speed, on YouTube).
@@ -305,7 +355,11 @@ function bindingFor(e) {
   if (alt && !list.some((item) => item.alt && item.key === keyCode)) return null;
   const item = list.find((item) => item.key === keyCode && !!item.alt === alt);
   if (!item || (e.shiftKey && /^frame/.test(item.action))) return null;
-  if (seekOff() && SEEK_ACTIONS.test(item.action)) return null;
+  if (netflixKey) return null;
+  if (seekOff() && SEEK_ACTIONS.test(item.action)) {
+    // Netflix skips on the plain arrow keys by itself: acting on them too would skip twice.
+    if (!netflixSkips(item.action) || (!alt && (keyCode === 37 || keyCode === 39))) return null;
+  }
   return item;
 }
 
@@ -473,7 +527,8 @@ function defineVideoController() {
       button.type = "button";
       button.dataset.action = action;
       button.className = cls;
-      if (seekOff() && cls === "rw") button.style.display = "none"; // no seeking on Netflix (see seekOff)
+      // Not where they could do nothing: Netflix's previews, and the copy in a window opened from it (see seekOff).
+      if (seekOff() && cls === "rw" && !netflixSkips(action)) button.style.display = "none";
       button.title = labels[action];
       button.setAttribute("aria-label", labels[action]);
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -623,7 +678,7 @@ function defineVideoController() {
           // Netflix's player lays its controls and a full-size click layer over the video's box, and the video's own
           // container takes no pointer events, so an overlay in there could not be hovered, clicked or dragged. It
           // goes on top of the whole player instead, below the back arrow, and takes pointer events itself.
-          const player = this.video.closest(".watch-video--player-view, .watch-video, [data-uia='watch-video']");
+          const player = this.video.closest(NETFLIX_PLAYER);
           if (!player) { this.parent.insertBefore(fragment, this.parent.firstChild); break; }
           wrapper.style.setProperty("position", "absolute", "important");
           wrapper.style.setProperty("top", "70px", "important");
@@ -1122,7 +1177,8 @@ function setSpeed(video, speed) {
 function runAction(action, value, e) {
   log("runAction Begin", 5);
 
-  if (seekOff() && SEEK_ACTIONS.test(action)) return;
+  const throughNetflix = netflixSkips(action);
+  if (seekOff() && SEEK_ACTIONS.test(action) && !throughNetflix) return;
   if (action === "theatre") return toggleTheatre(false);
   if (action === "ambient") return toggleTheatre(true);
   if (action === "pip") return togglePip();
@@ -1143,9 +1199,14 @@ function runAction(action, value, e) {
       return;
     }
 
+    // One player only: a leftover preview would otherwise skip a second time.
+    if (throughNetflix && !v.ffwdInPip && !v.closest(NETFLIX_PLAYER)) return;
+
     showController(controller);
 
-    if (action === "rewind") {
+    if (throughNetflix) {
+      netflixSkip(v, action === "rewind" ? -value : value);
+    } else if (action === "rewind") {
       log("Rewind", 5);
       v.currentTime -= value;
     } else if (action === "advance") {

@@ -71,7 +71,7 @@ A new publisher can have at most 2 items at first. Review usually takes up to a 
 >
 > Open in FFWD needs the FFWD app for macOS, from https://amplifyinteractions.com/ffwd/. Speed control works without it.
 >
-> Privacy: FFWD has no servers and no analytics. Your settings sync through your own Chrome account, and the video's address and time go only to the FFWD app on your Mac.
+> Privacy: FFWD has no servers and no analytics. Your settings sync through your own Chrome account, and the video's address, title, time and playback speed go only to the FFWD app on your Mac.
 >
 > Made by Amplify Interactions LLC.
 
@@ -84,8 +84,8 @@ A new publisher can have at most 2 items at first. Review usually takes up to a 
 
 - **storage:** Saves the user's settings (shortcuts, speed steps, enabled state, last speed) with chrome.storage.sync so they persist and follow the user's Chrome profile. No other data is stored.
 - **activeTab:** When the user clicks the toolbar button or presses the Open in FFWD shortcut, the extension needs temporary access to that tab to find the video playing in it.
-- **scripting:** Used only on that user action, to run a small bundled script in the tab's frames that finds the playing video and its current time, and then pauses it once FFWD takes over. All scripts are packaged with the extension; no remote code.
-- **nativeMessaging:** Sends the chosen video's page address and playback time to the FFWD app installed on the user's Mac (its native messaging host), so FFWD can open it at the same point. Nothing is sent anywhere else.
+- **scripting:** Used only on that user action, to run a small bundled script in the tab's frames that finds the playing video, its current time and speed and the page's title, and then pauses it once FFWD takes over. All scripts are packaged with the extension; no remote code.
+- **nativeMessaging:** Sends the chosen video's page address, title, playback time and playback speed to the FFWD app installed on the user's Mac (its native messaging host), so FFWD can open it at the same point and speed, under the same name. Nothing is sent anywhere else.
 - **Host permissions (http://\*/\*, https://\*/\*, file:///\*):** The speed controller is a content script that has to run on any page with an HTML5 video, since videos can be on any site, including local files the user opens. It only reads and controls the page's video elements and doesn't collect page content. Google Meet and Hangouts are excluded.
 - **commands** (manifest key, not a permission): defines the Open in FFWD keyboard shortcut.
 
@@ -99,7 +99,7 @@ A new publisher can have at most 2 items at first. Review usually takes up to a 
 > The FFWD extension, by Amplify Interactions LLC, collects no personal data and sends nothing to us or to any third party.
 >
 > • Settings you choose are saved in your browser's storage and, if you use Chrome sync, synced by Google with your profile.
-> • When you choose Open in FFWD, the address of the page or video and its playback time go straight to the FFWD app on your own Mac through the browser's native messaging. They don't leave your computer.
+> • When you choose Open in FFWD, the address of the page or video, its title, its playback time and its playback speed go straight to the FFWD app on your own Mac through the browser's native messaging. They don't leave your computer.
 > • The extension has no analytics, ads or tracking, and loads no remote code.
 >
 > Questions: <support email>.

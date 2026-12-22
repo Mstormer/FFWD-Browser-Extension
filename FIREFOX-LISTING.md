@@ -36,7 +36,7 @@ Working notes for listing the FFWD extension publicly on AMO. Not committed. Not
 >
 > Open in FFWD needs the FFWD app for macOS, from https://amplifyinteractions.com/ffwd/. Speed control works without it.
 >
-> Privacy: FFWD has no servers and no analytics. Your settings stay in your browser, and the video's address and time go only to the FFWD app on your Mac.
+> Privacy: FFWD has no servers and no analytics. Your settings stay in your browser, and the video's address, title, time and playback speed go only to the FFWD app on your Mac.
 >
 > Based on Video Speed Controller (MIT licence). Made by Amplify Interactions LLC.
 
@@ -66,7 +66,7 @@ Working notes for listing the FFWD extension publicly on AMO. Not committed. Not
 >
 > • Settings you choose are saved in your browser's extension storage (and follow you through Firefox Sync if you use it).
 > • Daily totals of time watched and time saved, and, when those settings are on, the speed last used on each site (kept by the site's name, such as youtube.com) and where you stopped in a video (kept as a code made from the video's address, not the address itself) are kept in this browser only. They never leave your computer, nothing is kept from private windows, and Settings can clear them.
-> • When you choose Open in FFWD, the address of the page or video and its playback time go straight to the FFWD app on your own Mac through the browser's native messaging. They don't leave your computer.
+> • When you choose Open in FFWD, the address of the page or video, its title, its playback time and its playback speed go straight to the FFWD app on your own Mac through the browser's native messaging. They don't leave your computer.
 > • The extension has no analytics, ads or tracking, and loads no remote code.
 >
 > Questions: https://github.com/Mstormer/FFWD/issues
@@ -83,7 +83,7 @@ Working notes for listing the FFWD extension publicly on AMO. Not committed. Not
 >
 > What it does: a content script (content.js: feeds.js and inject.js from the repository, joined by build.py and wrapped in one function so it can safely run twice) adds speed controls to HTML5 videos on any page; that is why it matches all http/https/file pages. Google Meet and Hangouts are excluded.
 >
-> Native messaging (nativeMessaging permission): when the user clicks "Open in FFWD" in the popup or presses Alt+F, the background script (handoff.js) runs playing.js in the active tab (activeTab) to find the playing video and its time, then sends one message {url, time} to the native host "com.amplifyinteractions.ffwd". That host is a short Python script installed by the FFWD macOS app (source: native/host.py in the repository). It checks the URL is http/https without credentials, then runs `/usr/bin/open -b com.amplifyinteractions.ffwd` with that URL to open it in the FFWD app, and replies {ok: true/false}. Nothing is sent over the network by the extension.
+> Native messaging (nativeMessaging permission): when the user clicks "Open in FFWD" in the popup or presses Alt+F, the background script (handoff.js) runs playing.js in the active tab (activeTab) to find the playing video, its time, its playback speed and the page's title, then sends one message {url, time, rate, title} to the native host "com.amplifyinteractions.ffwd". That host is a short Python script installed by the FFWD macOS app (source: native/host.py in the repository). It checks the URL is http/https without credentials, then runs `/usr/bin/open -b com.amplifyinteractions.ffwd` with that URL (as an ffwd://open link that carries the time, speed and title) to open it in the FFWD app, and replies {ok: true/false}. Nothing is sent over the network by the extension.
 >
 > Testing without the Mac app: open any page with an HTML5 video (e.g. a YouTube video), press S to speed up, A to slow down, D to reset, and watch the speed overlay. Settings are under the add-on's Options. Clicking "Open in FFWD" without the app installed opens https://amplifyinteractions.com/ffwd/ in a new tab and shows "FFWD for Mac isn't installed. Opened the download page." To test the hand-off itself you need macOS with the FFWD app (free download at the link above).
 
@@ -104,4 +104,5 @@ Working notes for listing the FFWD extension publicly on AMO. Not committed. Not
 - 2026-12-20: Chrome, Safari and Firefox all set to 0.5.14. Firefox 0.5.14 signed **listed** (release notes: an overridden shortcut keeps the whole key press from the page, Prime Video's Subtitles menu and Reddit's save on S; settings gear in the popup); saved as `build/FFWD-Firefox.xpi`. The Chrome Web Store zip is `build/FFWD-Chrome-WebStore-0.5.14.zip`. Next upload needs 0.5.15 or later.
 - 2026-12-20: Firefox 0.5.15 signed **listed** with the Netflix fix (no seeking on Netflix, which stopped it with error F7375; overlay above Netflix's player). Not shipped in the app: the app had already released 0.5.15, so the next app release is 0.5.16.
 - 2026-12-20: Chrome, Safari and Firefox all set to 0.5.16 to ship with FFWD app 0.5.16 (same code as 0.5.15). Firefox 0.5.16 signed **listed** and saved as `build/FFWD-Firefox.xpi`. The Chrome Web Store zip is `build/FFWD-Chrome-WebStore-0.5.16.zip`. Next upload needs 0.5.17 or later.
-- 2026-12-21: Chrome, Safari and Firefox all set to 0.5.17. Firefox 0.5.17 signed **listed** (release notes: the overlay shows, can be hovered and takes shortcuts on YouTube's newer embedded player, such as on anthropic.com; shortcuts pressed on a page reach a video playing in a frame from another site); saved as `build/FFWD-Firefox.xpi`. The Chrome Web Store zip is `build/FFWD-Chrome-WebStore-0.5.17.zip`. Next upload needs 0.5.18 or later.
+- 2026-12-21: Chrome, Safari and Firefox all set to 0.5.17. Firefox 0.5.17 was not signed: Mozilla answered "Unauthorized" once, and no 0.5.17 exists there (planned release notes: the overlay shows, can be hovered and takes shortcuts on YouTube's newer embedded player, such as on anthropic.com; shortcuts pressed on a page reach a video playing in a frame from another site). The Chrome Web Store zip is `build/FFWD-Chrome-WebStore-0.5.17.zip`.
+- 2026-12-21: Chrome, Safari and Firefox all set to 0.6.0 to ship with FFWD app 0.6.0: rewind and advance work on Netflix through its own 10-second controls, and Open in FFWD also sends the title and playback speed. Not signed or submitted yet. The live privacy page needs the title and speed added first. The Chrome Web Store zip is `build/FFWD-Chrome-WebStore-0.6.0.zip`.

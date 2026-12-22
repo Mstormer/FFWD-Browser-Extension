@@ -53,7 +53,7 @@ Other Chromium browsers (Brave, Edge, Arc) read native-messaging manifests from 
 
 ## Safari
 
-Safari doesn't use `Install.command`. Its helper is the app extension itself: `native/SafariWebExtensionHandler.swift` gets the URL and time and opens `ffwd://open?url=…&t=…` in FFWD (bundle ID `com.amplifyinteractions.ffwd`).
+Safari doesn't use `Install.command`. Its helper is the app extension itself: `native/SafariWebExtensionHandler.swift` gets the URL, time, speed and title and opens `ffwd://open?url=…&t=…&r=…&title=…` in FFWD (bundle ID `com.amplifyinteractions.ffwd`).
 
 1. Run `python3 build.py`, then `bash native/build-safari.sh`. This makes `build/Safari-App/FFWD Extension.app` (app ID `com.amplifyinteractions.ffwd.extension`, extension ID `com.amplifyinteractions.ffwd.extension.Extension`, macOS 14.2 or later). `xcodebuild` builds it here without opening Xcode.
 2. Copy the app to `/Applications` and open it once, so macOS registers the extension.

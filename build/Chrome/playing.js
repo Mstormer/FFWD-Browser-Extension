@@ -27,7 +27,7 @@
           break;
         }
       }
-      best={score,url:url || web(location.href),direct,time:Number.isFinite(v.currentTime)?v.currentTime:0,el:v};
+      best={score,url:url || web(location.href),direct,time:Number.isFinite(v.currentTime)?v.currentTime:0,rate:Number.isFinite(v.playbackRate)&&v.playbackRate>0?v.playbackRate:1,el:v};
     }
     for (const el of root.querySelectorAll("*")) if (el.shadowRoot) scan(el.shadowRoot);
   }
@@ -35,5 +35,13 @@
   if (!best) return null;
   globalThis.__ffwdPick={el:best.el,score:best.score};   // paused later by pause.js, only after FFWD took the video
   const {el,...row}=best;
+  // a name for FFWD's window and info panel: the page's own title for its video when it is about this address (sites that change
+  // video without a page load leave the first one's behind), else the tab's title without its unread count
+  const meta=p=>document.querySelector(`meta[property="${p}"]`)?.content || "";
+  let own=false;
+  try { const a=new URL(meta("og:url")), b=new URL(location.href);
+        own=a.pathname===b.pathname && a.searchParams.get("v")===b.searchParams.get("v"); } catch {}
+  const name=(own && meta("og:title")) || (document.title || "").replace(/^\(\d+\)\s*/,"") || "";
+  row.title=Array.from(name.trim()).slice(0,300).join("");   // whole characters: half an emoji broke the native host
   return row;
 })();

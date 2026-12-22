@@ -18,11 +18,15 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
               let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.amplifyinteractions.ffwd")
         else { reply(false); return }
         var target = url
-        if let t = (message["time"] as? NSNumber)?.doubleValue, t.isFinite, t > 0, t < 1e7 {
+        var items = [URLQueryItem(name: "url", value: url.absoluteString)]
+        if let t = (message["time"] as? NSNumber)?.doubleValue, t.isFinite, t > 0, t < 1e7 { items.append(URLQueryItem(name: "t", value: String(format: "%.3f", t))) }
+        if let r = (message["rate"] as? NSNumber)?.doubleValue, r.isFinite, r > 0, r < 17 { items.append(URLQueryItem(name: "r", value: String(format: "%g", r))) }   // the browser's speed, 1x too
+        if let n = (message["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !n.isEmpty {
+            items.append(URLQueryItem(name: "title", value: String(n.prefix(300)).filter { !$0.isASCII || $0.asciiValue! >= 32 }))   // the page's title, as FFWD's name for it
+        }
+        if items.count > 1 {
             var c = URLComponents()
-            c.scheme = "ffwd"; c.host = "open"
-            c.queryItems = [URLQueryItem(name: "url", value: url.absoluteString),
-                            URLQueryItem(name: "t", value: String(format: "%.3f", t))]
+            c.scheme = "ffwd"; c.host = "open"; c.queryItems = items
             if let u = c.url { target = u }
         }
         NSWorkspace.shared.open([target], withApplicationAt: app, configuration: .init()) { app, error in
