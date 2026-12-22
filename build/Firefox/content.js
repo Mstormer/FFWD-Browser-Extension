@@ -344,6 +344,9 @@ function ensureBindings(list, displayKeyCode) {
   // (YouTube steps frames with them too, and would step a second time).
   add("frameBack", 188, "true");
   add("frameForward", 190, "true");
+  // M mutes and unmutes, unless the user has put something else on M. It overrides the site's own M (YouTube, Netflix
+  // and Reddit have one), which would undo it in the same press.
+  if (!list.some((x) => x.key === 77 && !x.alt)) add("muted", 77, "true");
 }
 
 function getKeyBindings(action) {
@@ -1322,6 +1325,8 @@ function runAction(action, value, e) {
     var targetController = e.target.getRootNode().host;
   }
 
+  const mute = action === "muted" ? muteChange() : null;
+
   mediaTags.forEach(function (v) {
     if (!v.vsc) return;
     var controller = v.vsc.div;
@@ -1386,7 +1391,7 @@ function runAction(action, value, e) {
     } else if (action === "pause") {
       pause(v);
     } else if (action === "muted") {
-      muted(v);
+      setMuted(v, mute);
     } else if (action === "mark") {
       setMark(v);
     } else if (action === "jump") {
@@ -1424,8 +1429,21 @@ function resetSpeed(v, target) {
   }
 }
 
-function muted(v) {
-  v.muted = v.muted !== true;
+// What the mute key does now: the video being watched decides. With sound, everything in the page goes quiet; silent,
+// it alone gets its sound back, so a muted advert or preview beside it stays muted.
+function muteChange() {
+  const list = tc.mediaElements, video = theatreVideo() || list.find((v) => !v.paused && !v.muted) || list.find((v) => !v.paused) || list[0];
+  return { video, on: !!video && !video.muted };
+}
+
+function setMuted(v, change) {
+  if (!change.on && v !== change.video) return;
+  // YouTube's player keeps its own note of the sound (its speaker icon, the next video), so its own button is pressed.
+  const button = v.muted !== change.on && v.closest && v.closest(".html5-video-player")?.querySelector(".ytp-mute-button");
+  if (button) button.click();
+  if (v.muted !== change.on) v.muted = change.on;
+  v.ffwdMuted = change.on; // so a key from the page around an embedded player still finds it (see m.key)
+  if (v === change.video && v.localName === "video") swipeNote(v, change.on ? "Muted" : "Sound on");
 }
 
 function setMark(v) {
@@ -2559,10 +2577,10 @@ chrome.runtime.onMessage.addListener((message) => {
   if (m.key) {
     // A shortcut pressed in the top page, which has no video. Every frame hears it; one acts if its video is the one
     // being watched: playing with sound, at least 200 px wide (muted adverts that play by themselves do not count),
-    // or the frame acted on a key in the last 15 s (so frame steps and speed changes still reach a video the user
-    // just paused).
+    // or muted with FFWD's own key, or the frame acted on a key in the last 15 s (so frame steps and speed changes
+    // still reach a video the user just paused).
     if (window === window.top || !tc.settings.enabled || typeof m.key.action !== "string") return;
-    const watched = tc.mediaElements.some((v) => !v.paused && !v.muted && v.volume > 0 && v.getBoundingClientRect().width >= 200);
+    const watched = tc.mediaElements.some((v) => !v.paused && (v.muted ? v.ffwdMuted : v.volume > 0) && v.getBoundingClientRect().width >= 200);
     const recent = Date.now() - lastRelayedKey < 15000 && tc.mediaElements.some((v) => v.currentTime > 0 && v.getBoundingClientRect().width >= 200);
     if (!watched && !recent) return;
     lastRelayedKey = Date.now();

@@ -60,7 +60,7 @@ A new publisher can have at most 2 items at first. Review usually takes up to a 
 >
 > Speed and skipping
 > • A and S slow down and speed up, D resets to 1×, R jumps to your preferred speed (press again to go back).
-> • Z and X skip back and forward 10 seconds; comma and period step one frame.
+> • Z and X skip back and forward 10 seconds; comma and period step one frame; M mutes and unmutes.
 > • Works on any HTML5 video, including YouTube and its embedded player, Netflix, and the videos in Facebook, Instagram and Reddit feeds.
 >
 > The overlay

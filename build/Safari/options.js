@@ -29,6 +29,7 @@ var tcDefaults = {
     { action: "advance", key: 88, value: 10, force: false, predefined: true }, // X
     { action: "reset", key: 68, value: 1, force: false, predefined: true }, // D, as in the FFWD app
     { action: "fast", key: 82, value: 2, force: false, predefined: true }, // R, as in the FFWD app
+    { action: "muted", key: 77, value: 0, force: "true", predefined: true }, // M
     { action: "theatre", key: 84, value: 0, force: false, predefined: true }, // T
     { action: "ambient", key: 192, value: 0, force: false, predefined: true }, // `
     { action: "pip", key: 80, value: 0, force: false, predefined: true, alt: true }, // Option-P
@@ -380,6 +381,15 @@ function restore_options() {
         force: false,
         predefined: true
       });
+    }
+
+    // Mute has its own row since 0.6.3. A shortcut the user had added for it moves there; without one it is M, or no key
+    // when M already does something else (as on pages, see ensureBindings in inject.js).
+    if (!storage.keyBindings.some((x) => x.action == "muted" && x.predefined)) {
+      const own = storage.keyBindings.find((x) => x.action == "muted");
+      const taken = storage.keyBindings.some((x) => (x.key ?? (x.action == "display" ? storage.displayKeyCode : null)) === 77 && !x.alt);
+      if (own) own.predefined = true;
+      else storage.keyBindings.push({ ...tcDefaults.keyBindings.find((d) => d.action === "muted"), ...(taken ? { key: null } : {}) });
     }
 
     for (const item of storage.keyBindings) {
