@@ -12,3 +12,6 @@ if (typeof window.ffwdKeyGate !== "function") {
     }, true);
   }
 }
+// Vimeo's player loads a long video in more pieces than a page's list of loaded files keeps (250), and a video opened after
+// that would be missing from it. Open in FFWD finds the video's address there (see playing.js).
+if (/(^|\.)vimeo\.com$/.test(location.hostname)) try { performance.setResourceTimingBufferSize(5000); } catch (e) {}

@@ -106,7 +106,7 @@ A new publisher can have at most 2 items at first. Review usually takes up to a 
 > The FFWD extension, by Amplify Interactions LLC, collects no personal data and sends nothing to us or to any third party.
 >
 > • Settings you choose are saved in your browser's storage and, if you use Chrome sync, synced by Google with your profile.
-> • When you choose Open in FFWD, the address of the page or video, its title, its playback time and its playback speed go straight to the FFWD app on your own Mac through the browser's native messaging. They don't leave your computer.
+> • When you choose Open in FFWD, the address of the page or video, its title, its playback time and its playback speed go straight to the FFWD app on your own Mac through the browser's native messaging. They don't leave your computer. For a Vimeo video, the extension first asks Vimeo, without your cookies, for the playlist its player is already using, to check that FFWD can play it.
 > • The extension has no analytics, ads or tracking, and loads no remote code.
 >
 > Questions: <support email>.

@@ -26,7 +26,7 @@ Run `python3 build.py` in the repository root. Disable other copies of Video Spe
 
 For Firefox and Chrome, install FFWD and run `bash native/Install.command --firefox`, `--chrome` or `--all` with Apple's command line tools installed. See INSTALL.md for every browser, including Safari. The helper only accepts messages from the registered extension IDs. Speed controls work independently of the helper.
 
-Click **Open in FFWD** while a video is visible. The extension prefers a playing video and sends its HTTP(S) media URL, including any signed query parameters, to the local app. For browser-only media it tries the post or frame URL. Page links may need yt-dlp. Login-only content, DRM, separate audio tracks and expiring links can prevent playback. The browser does not forward cookies. A successful handoff means macOS accepted the request.
+Click **Open in FFWD** while a video is visible. The extension prefers a playing video and sends its HTTP(S) media URL, including any signed query parameters, to the local app. For browser-only media it tries the post or frame URL. On Vimeo it sends the stream the player is using, unless the video is protected. Page links may need yt-dlp. Login-only content, DRM, separate audio tracks and expiring links can prevent playback. The browser does not forward cookies. A successful handoff means macOS accepted the request.
 
 ## Controls and checks
 

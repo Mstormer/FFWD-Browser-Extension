@@ -24,6 +24,10 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         if let n = (message["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !n.isEmpty {
             items.append(URLQueryItem(name: "title", value: String(n.prefix(300)).filter { !$0.isASCII || $0.asciiValue! >= 32 }))   // the page's title, as FFWD's name for it
         }
+        if let p = message["page"] as? String, let page = URL(string: p), ["https", "http"].contains(page.scheme?.lowercased() ?? ""),
+           page.host?.isEmpty == false, page.user == nil, page.password == nil {
+            items.append(URLQueryItem(name: "page", value: page.absoluteString))   // url is a stream that expires; this is the page it came from
+        }
         if items.count > 1 {
             var c = URLComponents()
             c.scheme = "ffwd"; c.host = "open"; c.queryItems = items
